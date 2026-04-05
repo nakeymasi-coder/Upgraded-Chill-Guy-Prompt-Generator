@@ -1,0 +1,3267 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Male Character Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Space Grotesk', sans-serif; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(99,102,241,.18), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(168,85,247,.14), transparent 30%),
+        linear-gradient(135deg, #020617 0%, #0f172a 45%, #111827 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    }
+    .chip, .category-btn { transition: all .18s ease; }
+    .chip:hover, .category-btn:hover { transform: translateY(-1px); }
+    .chip.selected {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 0 0 1px rgba(129,140,248,.4), 0 8px 24px rgba(99,102,241,.22);
+    }
+    .float-animation { animation: float 3.4s ease-in-out infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .scroll-slim::-webkit-scrollbar { width: 10px; height: 10px; }
+    .scroll-slim::-webkit-scrollbar-track { background: rgba(30,41,59,.45); border-radius: 999px; }
+    .scroll-slim::-webkit-scrollbar-thumb { background: rgba(99,102,241,.6); border-radius: 999px; }
+    .preview-bg {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(99,102,241,.16), transparent 35%),
+        linear-gradient(145deg, #0f172a 0%, #111827 50%, #1e1b4b 100%);
+    }
+    .modal-open { overflow: hidden; }
+
+    .utility-btn {
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(15, 23, 42, 0.82);
+      box-shadow: 0 0 0 1px rgba(129,140,248,.08), 0 10px 30px rgba(0,0,0,.22);
+    }
+    .utility-btn:hover { background: rgba(30, 41, 59, 0.95); }
+    .side-scroll-wrap {
+      position: fixed;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 45;
+    }
+    .side-scroll-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 1px solid rgba(129,140,248,.35);
+      background: linear-gradient(135deg, rgba(99,102,241,.95), rgba(168,85,247,.95));
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(129,140,248,.45), 0 0 28px rgba(168,85,247,.25);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .side-scroll-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 18px rgba(129,140,248,.6), 0 0 36px rgba(168,85,247,.35);
+    }
+    .side-scroll-btn:active { transform: scale(.98); }
+
+    @keyframes chillTitleGlow {
+      0%, 100% {
+        background-position: 0% 50%;
+        text-shadow: 0 0 14px rgba(129,140,248,.28), 0 0 28px rgba(168,85,247,.18);
+        transform: translateY(0px);
+      }
+      50% {
+        background-position: 100% 50%;
+        text-shadow: 0 0 20px rgba(129,140,248,.42), 0 0 40px rgba(168,85,247,.28);
+        transform: translateY(-1px);
+      }
+    }
+    .header-mega-title {
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      line-height: .95;
+      font-weight: 800;
+      letter-spacing: .03em;
+      background-image: linear-gradient(90deg, #c7d2fe 0%, #f0abfc 35%, #a78bfa 65%, #c7d2fe 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: chillTitleGlow 4s ease-in-out infinite;
+      white-space: normal;
+    }
+
+  
+    @keyframes chillPromoMarquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+    .chill-marquee-bar {
+      margin-top: 12px;
+      width: 100%;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(99,102,241,.14), rgba(15,23,42,.78), rgba(168,85,247,.14));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), 0 10px 24px rgba(0,0,0,.16);
+    }
+    .chill-marquee-track {
+      display: flex;
+      width: max-content;
+      min-width: 200%;
+      align-items: center;
+      gap: 0;
+      white-space: nowrap;
+      will-change: transform;
+      animation: chillPromoMarquee 18s linear infinite;
+    }
+    .chill-marquee-text {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 20px;
+      font-size: clamp(.78rem, 1.8vw, .95rem);
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+</style>
+</head>
+<body class="h-full text-white">
+  <div class="min-h-full">
+    <header class="sticky top-0 z-40 border-b border-slate-700/40 bg-slate-950/85 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+            <span class="text-xl">🎨</span>
+          </div>
+          <div class="min-w-0">
+            <h1 id="app-title" class="header-mega-title">CHILL GUY PROMPT GENERATOR</h1>
+            <div class="chill-marquee-bar" aria-label="Announcement bar">
+              <div class="chill-marquee-track">
+                <span class="chill-marquee-text">✨ Luxury Generator Bundle • Instant Download • Premium Images •</span>
+                <span class="chill-marquee-text" aria-hidden="true">✨ Luxury Generator Bundle • Instant Download • Premium Images •</span>
+              </div>
+            </div>
+            <p class="text-xs md:text-sm text-slate-400">Build a polished character prompt without the janky nonsense.</p>
+          </div>
+        </div>
+        <div class="shrink-0 flex flex-wrap items-center justify-end gap-2">
+          <button id="clear-all-btn" class="utility-btn px-4 md:px-5 py-2.5 rounded-2xl font-semibold text-slate-200">
+            Clear All
+          </button>
+          <button id="random-btn" class="utility-btn px-4 md:px-5 py-2.5 rounded-2xl font-semibold text-slate-200">
+            Random
+          </button>
+          <button id="generate-btn" class="px-5 md:px-6 py-2.5 rounded-2xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 shadow-lg shadow-indigo-500/20">
+            ✨ Generate Prompt
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+      <div class="grid lg:grid-cols-3 gap-6 items-start">
+        <section class="lg:col-span-2 space-y-4">
+          <div id="category-tabs" class="glass rounded-3xl p-3 flex flex-wrap gap-2"></div>
+          <div id="options-panel" class="glass rounded-3xl p-5 md:p-6 max-h-[70vh] overflow-auto scroll-slim"></div>
+        </section>
+
+        <aside class="lg:col-span-1">
+          <div class="sticky top-24 space-y-4">
+            <div class="glass rounded-3xl p-5 md:p-6">
+              <h3 class="text-center text-slate-400 text-xs uppercase tracking-[0.25em] mb-4">Character Preview</h3>
+              <div id="character-preview" class="preview-bg aspect-square rounded-3xl border border-slate-700/40 flex items-center justify-center overflow-hidden"></div>
+              <div class="mt-4">
+                <h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Current selections</h4>
+                <div id="summary-chips" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <div class="glass rounded-3xl p-5">
+              <h4 class="text-sm font-bold mb-2">Prompt vibe</h4>
+              <p id="live-prompt-tease" class="text-sm text-slate-300 leading-relaxed">Pick options and I’ll turn them into a cleaner image prompt over here.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+  <div class="side-scroll-wrap" aria-label="Page scroll controls">
+    <button id="scroll-up-btn" type="button" class="side-scroll-btn" title="Scroll up" aria-label="Scroll up">↑</button>
+    <button id="scroll-down-btn" type="button" class="side-scroll-btn" title="Scroll down" aria-label="Scroll down">↓</button>
+  </div>
+
+  <div id="character-modal" class="fixed inset-0 z-50 hidden">
+    <div id="modal-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+    <div class="absolute inset-3 md:inset-8 lg:inset-14 glass rounded-[2rem] overflow-hidden flex flex-col">
+      <div class="p-4 border-b border-slate-700/40 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg md:text-xl font-bold">🎉 Your Character Prompt</h2>
+          <p class="text-sm text-slate-400">Cleaner wording. Better flow. Less weird robot energy.</p>
+        </div>
+        <button id="close-modal" class="w-11 h-11 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600/40">✕</button>
+      </div>
+      <div id="modal-content" class="flex-1 overflow-auto scroll-slim p-5 md:p-6"></div>
+    </div>
+  </div>
+
+  <script>
+    const defaultConfig = {
+      app_title: 'CHILL GUY PROMPT GENERATOR'
+    };
+
+    const categories = {
+      style: {
+        icon: '🎭',
+        title: 'Character Style',
+        subtitle: 'Choose the overall visual style.',
+        sections: [
+          {
+            name: 'CHARACTER STYLE',
+            key: 'characterStyle',
+            options: ['None', '3D Cartoon', '3D Stylized', 'Action Figure Style', 'Analog Fashion Photo', 'Anime-inspired', 'Cartoon', 'Cel-shaded', 'CGI Realism', 'Chibi Style', 'Clay Render', 'Comic Book Style', 'Concept Art', 'Cinematic Realism', 'Dark Fantasy Illustration', 'Digital Painting', 'Doll-like Render', 'Dreamlike Editorial', 'Editorial Fashion Illustration', 'Fantasy Art', 'Game Character Render', 'Glossy 3D', 'Graphic Novel Style', 'Hand-painted', 'High Fashion Poster', 'A hyper-realistic exaggerated chibi-style cartoon, big glowing brown expressive eyes, highly detailed, glossy 3D look, fun and expressive design with bold features, soft studio lighting', 'Hyper-realistic', 'Illustrated', 'Kawaii Style', 'Luxury Editorial', 'Magazine Cover Style', 'Matte Painting', 'Mixed Media', 'Painterly Realism', 'Photorealistic', 'Realistic', 'Retro Illustration', 'Sci-fi Render', 'Semi-Chibi', 'Surreal Commercial', 'Ultra-detailed Render']
+          },
+          {
+            name: 'PRESET',
+            key: 'preset',
+            options: ['None', 'After-Hours Creative', 'Athletic Street King', 'Beach Boardwalk Star', 'Bold Minimalist', 'Campus Legend', 'CEO Flex', 'Chill Guy Era', 'City Night Drip', 'Clean Luxury', 'Coffee Run Cool', 'Content Creator Pro', 'Downtown Streetwear', 'Executive Edge', 'Future Street Hero', 'Garage Showroom Boss', 'Gym Entrance Power', 'High Fashion Rebel', 'Luxury Lounge', 'Midnight Runner', 'Modern Royalty', 'Neon Dreamer', 'Office Icon', 'Retro Throwback', 'Rooftop Statement', 'Studio Muse']
+          },
+          {
+            name: 'STYLE CUSTOM NOTES',
+            key: 'styleCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: fantasy realism, surreal glamour, soft painterly texture'
+          }
+        ]
+      },
+      core: {
+        icon: '👤',
+        title: 'Core Character',
+        subtitle: 'Set the base traits.',
+        sections: [
+          {
+            name: 'RACE / ETHNICITY',
+            key: 'race',
+            options: ['None', 'Afro-Latino', 'Arab', 'Asian', 'Black / African American', 'Caribbean', 'Central Asian', 'East African', 'East Asian', 'European', 'Filipino', 'Indigenous', 'Latino', 'Mediterranean', 'Middle Eastern', 'Mixed', 'Native American', 'North African', 'Pacific Islander', 'Persian', 'South Asian', 'Southeast Asian', 'White', 'Other', 'Afro-Caribbean', 'Brazilian', 'Dominican', 'Ethiopian', 'Ghanaian', 'Haitian', 'Jamaican', 'Korean', 'Mexican', 'Nigerian', 'Puerto Rican', 'Somali', 'Trinidadian', 'West African', 'Afro-Indigenous', 'Afro-Arab']
+          },
+          {
+            name: 'SKIN TONE',
+            key: 'skinTone',
+            options: ['None', 'Almond', 'Amber', 'Beige', 'Bronze', 'Butterscotch', 'Caramel', 'Chestnut', 'Chocolate', 'Cinnamon', 'Cool undertone', 'Copper', 'Cream', 'Deep', 'Deep rich', 'Espresso', 'Fair', 'Golden', 'Golden brown', 'Honey', 'Ivory', 'Light', 'Light-medium', 'Mahogany', 'Medium', 'Medium-deep', 'Mocha', 'Neutral undertone', 'Olive', 'Peach', 'Porcelain', 'Rich brown', 'Rose beige', 'Sable', 'Sand', 'Soft tan', 'Sun-kissed tan', 'Taupe beige', 'Warm undertone', 'Custom tone']
+          },
+          {
+            name: 'BODY TYPE',
+            key: 'bodyType',
+            options: ['None', 'Athletic', 'Average', 'Barrel-chested', 'Broad shoulders', 'Compact athletic', 'Curvy fit', 'Custom build', 'Defined', 'Heavy-set', 'Lean', 'Lean athletic', 'Long-limbed', 'Massive build', 'Medium build', 'Mesomorph', 'Muscular', 'Narrow frame', 'Plus-size', 'Power build', 'Runner build', 'Short and stocky', 'Slim', 'Solid build', 'Stocky', 'Strong athletic', 'Tall', 'Tall and lean', 'Toned', 'Wide frame', 'Bodybuilder', 'Dancer build', 'Fit dad build', 'Football build', 'Gym-sculpted', 'Lanky', 'Model-slim', 'Rugged build', 'Swimmer build', 'Thick build']
+          },
+          {
+            name: 'CORE CUSTOM NOTES',
+            key: 'coreCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: strong masculine energy, mature features, long-limbed silhouette'
+          }
+        ]
+      },
+      head: {
+        icon: '💇',
+        title: 'Head & Face',
+        subtitle: 'Hair, face, expression, extras.',
+        sections: [
+          {
+            name: 'HAIRSTYLE',
+            key: 'hairstyle',
+            options: ['None', '360 waves', 'Afro taper', 'Bald', 'Blowout taper', 'Box braids', 'Braids tied back', 'Braided mohawk', 'Braided ponytail', 'Brush cut', 'Buzz cut', 'Caesar cut', 'Coils', 'Cornrows', 'Curly afro', 'Curly top fade', 'Dread bun', 'Drop fade', 'Flat top', 'Freeform locs', 'Frohawk', 'High fade', 'High-top fade', 'High-top twists', 'Low fade', 'Man bun', 'Mid fade', 'Mini twists', 'Mohawk fade', 'Rounded afro', 'Short afro', 'Short curls', 'Short locs', 'Skin fade', 'South of France fade', 'Taper fade', 'Temple fade', 'Twist sponge curls', 'Two-strand twists', 'Waves']
+          },
+          {
+            name: 'HEAD ACCESSORY',
+            key: 'headAccessory',
+            options: ['None', 'Bandana', 'Baseball cap', 'Beanie', 'Bucket hat', 'Cowboy hat', 'Do-rag', 'Fedora', 'Flat cap', 'Headband', 'Headphones over head', 'Hood up', 'Knit cap', 'Luxury scarf wrap', 'Newsboy cap', 'No headwear', 'Racing helmet', 'Rimless visor', 'Satin bonnet style cap', 'Skully cap', 'Snapback', 'Sports visor', 'Street hoodie hood', 'Sun hat', 'Tilted cap', 'Turban style wrap', 'Vintage cap', 'Visor', 'Wool beret', 'Band cap', 'Designer cap', 'Ear warmer', 'Festival bandana', 'Fishing hat', 'Head wrap', 'Leather cap', 'Silk durag', 'Skater beanie', 'Structured cap', 'Ski goggles']
+          },
+          {
+            name: 'FACIAL HAIR',
+            key: 'facialHair',
+            options: ['None', 'Anchor beard', 'Balbo beard', 'Beard fade', 'Box beard', 'Chevron mustache', 'Chin beard', 'Circle beard', 'Clean shaven', 'Designer stubble', 'Extended goatee', 'French beard', 'Full beard', 'Goatee', 'Handlebar mustache', 'Heavy stubble', 'Hollywoodian beard', 'Lined beard', 'Light stubble', 'Long beard', 'Mustache', 'No facial hair', 'Patch beard', 'Pencil mustache', 'Salt-and-pepper beard', 'Shadow beard', 'Sharp goatee', 'Short beard', 'Short boxed beard', 'Soul patch', 'Thick beard', 'Trimmed beard', 'Van Dyke', 'Weekend stubble', 'Beard with mustache', 'Defined mustache', 'Low beard', 'Rounded beard', 'Scruffy beard', 'Temple-to-chin beard']
+          },
+          {
+            name: 'FACIAL EXPRESSION',
+            key: 'expression',
+            options: ['None', 'Amused', 'Bold', 'Calm', 'Chill', 'Confident', 'Confident smirk', 'Curious', 'Determined', 'Dreamy', 'Fierce', 'Focused', 'Happy', 'Intense', 'Laughing', 'Magnetic', 'Mischievous', 'Neutral', 'Playful', 'Proud', 'Relaxed', 'Serious', 'Sharp stare', 'Side-eye', 'Slight smile', 'Smiling', 'Soft smile', 'Stoic', 'Sultry', 'Sweet but sharp', 'Thinking', 'Triumphant', 'Unbothered', 'Vulnerable', 'Warm smile', 'Wild grin', 'Brooding', 'Cool gaze', 'Smug', 'Victorious']
+          },
+          {
+            name: 'HEAD CUSTOM NOTES',
+            key: 'headCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: sharp cheekbones, glossy lips, piercing gaze, editorial brows'
+          }
+        ]
+      },
+      clothing: {
+        icon: '👕',
+        title: 'Clothing',
+        subtitle: 'Style the outfit.',
+        sections: [
+          {
+            name: 'CLOTHING STYLE / VIBE',
+            key: 'clothingStyle',
+            options: ['None', 'Athletic / sport', 'Avant-garde', 'Bold statement fit', 'Business casual', 'Casual streetwear', 'Clean classic', 'Clubwear', 'Content creator fit', 'Cozy luxe', 'Creative / artsy', 'Dark streetwear', 'Designer casual', 'Elevated basics', 'Executive casual', 'Festival fashion', 'Futuristic streetwear', 'Gamer style', 'High fashion', 'Influencer aesthetic', 'Lounge / relaxed', 'Luxury / designer', 'Minimalist', 'Modern prep', 'Monochrome luxe', 'Moto inspired', 'Office casual', 'Old money', 'Retro / throwback', 'Smart casual', 'Soft luxury', 'Sporty luxe', 'Street luxe', 'Tailored urban', 'Techwear', 'Vacation style', 'Vintage cool', 'Western modern', 'Y2K inspired', 'Urban streetwear']
+          },
+          {
+            name: 'TOP TYPE',
+            key: 'topType',
+            options: ['None', 'Baseball jersey', 'Blazer', 'Bomber jacket', 'Button-up shirt', 'Cardigan', 'Cargo vest', 'Compression tee', 'Crewneck sweatshirt', 'Cropped jacket', 'Denim jacket', 'Designer hoodie', 'Flannel shirt', 'Graphic hoodie', 'Graphic tee', 'Half-zip pullover', 'Henley shirt', 'Hooded track jacket', 'Hoodie', 'Leather jacket', 'Long sleeve tee', 'Mesh top', 'Open shirt', 'Overshirt', 'Padded vest', 'Polo shirt', 'Quarter-zip top', 'Racing jacket', 'Ribbed tank', 'Satiny shirt', 'Sleeveless hoodie', 'Sweater vest', 'Tank top', 'T-shirt', 'Tailored coat', 'Tech jacket', 'Thermal shirt', 'Track jacket', 'Turtleneck', 'Utility jacket', 'Winter coat', 'Knit sweater', 'Thermal top', 'Fitted skating jacket', 'Ski jacket', 'Snowboard jacket', 'Rash guard', 'Life vest']
+          },
+          {
+            name: 'TOP COLOR',
+            key: 'topColor',
+            options: ['None', 'Beige', 'Black', 'Blue', 'Brown', 'Burgundy', 'Charcoal', 'Chocolate', 'Cream', 'Crimson', 'Custom color', 'Dark green', 'Emerald', 'Gold', 'Gray', 'Green', 'Ice blue', 'Ivory', 'Khaki', 'Lavender', 'Light gray', 'Lime', 'Maroon', 'Mustard', 'Navy', 'Olive', 'Orange', 'Pink', 'Purple', 'Red', 'Royal blue', 'Sand', 'Silver', 'Sky blue', 'Tan', 'Teal', 'White', 'Wine', 'Yellow', 'Mocha']
+          },
+          {
+            name: 'BOTTOM TYPE',
+            key: 'bottomType',
+            options: ['None', 'Athletic shorts', 'Baggy jeans', 'Biker pants', 'Cargo pants', 'Chinos', 'Cropped trousers', 'Denim shorts', 'Distressed jeans', 'Drawstring pants', 'Dress pants', 'Flared pants', 'Jean shorts', 'Jeans', 'Joggers', 'Leather pants', 'Linen trousers', 'Loose-fit trousers', 'Parachute pants', 'Pleated trousers', 'Relaxed jeans', 'Ripped jeans', 'Shorts', 'Slim joggers', 'Slim trousers', 'Slacks', 'Straight-leg pants', 'Suit trousers', 'Sweatpants', 'Tailored shorts', 'Techwear pants', 'Track pants', 'Training shorts', 'Trousers', 'Utility pants', 'Wide-leg pants', 'Workwear pants', 'Cargo shorts', 'Moto pants', 'Stacked jeans', 'Leggings', 'Warm pants', 'Snow pants', 'Board shorts', 'Riding pants']
+          },
+          {
+            name: 'BOTTOM COLOR',
+            key: 'bottomColor',
+            options: ['None', 'Beige', 'Black', 'Blue', 'Brown', 'Burgundy', 'Charcoal', 'Chocolate', 'Cream', 'Custom color', 'Dark gray', 'Dark wash', 'Forest green', 'Gold', 'Gray', 'Green', 'Indigo', 'Ivory', 'Khaki', 'Light gray', 'Light wash', 'Maroon', 'Mocha', 'Navy', 'Olive', 'Rust', 'Sand', 'Silver', 'Stone', 'Tan', 'Taupe', 'Teal', 'Washed black', 'White', 'Wine', 'Camel', 'Cobalt', 'Dusty blue', 'Espresso', 'Slate']
+          },
+          {
+            name: 'CLOTHING CUSTOM NOTES',
+            key: 'clothingCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: oversized fit, luxury tailoring, wet-look fabric, stage-ready styling'
+          }
+        ]
+      },
+      shoes: {
+        icon: '👟',
+        title: 'Shoes',
+        subtitle: 'More than just futuristic sneakers now. Finally.',
+        sections: [
+          {
+            name: 'SHOE STYLE',
+            key: 'shoeStyle',
+            options: ['None', 'Basketball sneakers', 'Boat shoes', 'Boots', 'Chelsea boots', 'Chunky sneakers', 'Classic sneakers', 'Combat boots', 'Cowboy boots', 'Cross-trainers', 'Cyber street sneakers', 'Designer loafers', 'Designer sneakers', 'Desert boots', 'Dress shoes', 'Futuristic high-top sneakers', 'Glowing sole sneakers', 'High-top sneakers', 'Hiking boots', 'LED light-up sneakers', 'Leather boots', 'Loafers', 'Low-top sneakers', 'Luxury dress shoes', 'Metallic sneakers', 'Minimal sneakers', 'Moto boots', 'Neon-accent sneakers', 'Platform sneakers', 'Running shoes', 'Sandals', 'Skate shoes', 'Slip-on sneakers', 'Slides', 'Sock sneakers', 'Space-inspired sneakers', 'Suede loafers', 'Training sneakers', 'Trail runners', 'Work boots', 'Ice skates', 'Figure skates', 'Hockey skates', 'Ski boots', 'Snowboard boots', 'Roller skates', 'Water shoes', 'Winter boots', 'Deck shoes']
+          },
+          {
+            name: 'SHOE COLOR / EFFECT',
+            key: 'shoeColor',
+            options: ['None', 'Amber glow', 'Beige', 'Black', 'Black and white', 'Blue', 'Brown', 'Burgundy', 'Chrome shine', 'Classic white', 'Custom color', 'Electric blue glow', 'Emerald accent', 'Gold accent', 'Gray', 'Green', 'Holographic shine', 'Icy silver', 'Ivory', 'Match outfit', 'Matte black', 'Metallic silver', 'Multi-color', 'Navy', 'Neon glow', 'No special effect', 'Olive', 'Orange', 'Pink', 'Purple', 'Red', 'Royal blue', 'Silver and black', 'Tan', 'Teal', 'White', 'White and gum sole', 'Wine', 'Yellow', 'Infrared glow']
+          },
+          {
+            name: 'SHOES CUSTOM NOTES',
+            key: 'shoesCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: chunky sole, designer finish, water-friendly look, rugged winter grip'
+          }
+        ]
+      },
+      accessories: {
+        icon: '💎',
+        title: 'Accessories & Props',
+        subtitle: 'Add the extra sauce.',
+        sections: [
+          {
+            name: 'ACCESSORIES (Multi-select)',
+            key: 'accessories',
+            multiSelect: true,
+            options: ['None', 'Anklet', 'Arm cuff', 'Backpack', 'Band ring', 'Bracelet', 'Brooch', 'Chain', 'Crossbody bag', 'Cufflinks', 'Designer belt', 'Diamond studs', 'Dog tag necklace', 'Duffel bag', 'Ear cuff', 'Earrings', 'Face gems', 'Fingerless gloves', 'Glasses', 'Gloves', 'Gym bag', 'Hand jewelry', 'Keychain clip', 'Layered chains', 'Luxury watch', 'Messenger bag', 'Mini bag', 'Neck scarf', 'Pendant necklace', 'Pocket square', 'Rings', 'Silver chain', 'Smartwatch', 'Stacked bracelets', 'Statement necklace', 'Stud earrings', 'Sunglasses', 'Tie clip', 'Waist chain', 'Watch', 'Scarf', 'Goggles']
+          },
+          {
+            name: 'HAND PROP',
+            key: 'handProp',
+            options: ['None', 'Basketball', 'Book', 'Briefcase', 'Camera', 'Coffee cup', 'Designer bag', 'Drink cup', 'Drone remote', 'Game controller', 'Gym towel', 'Headphones', 'Helmet', 'Key fob', 'Laptop', 'Magazine', 'Microphone', 'Nothing', 'Notebook', 'Paint brush', 'Phone', 'Protein shaker', 'Shopping bag', 'Skateboard', 'Sneaker box', 'Sunglasses in hand', 'Tablet', 'Tennis racket', 'Tripod', 'Wallet', 'Watch box', 'Water bottle', 'Bouquet', 'Polaroid camera', 'Passport', 'Duffel strap', 'Vinyl record', 'Car keys', 'Portable speaker', 'Jacket over shoulder', 'Hot drink', 'Pair of skates', 'Pair of skis', 'Snowboard', 'Surfboard', 'Paddle', 'Fishing rod', 'Tackle box', 'Dog leash', 'Picnic basket', 'Lantern']
+          },
+          {
+            name: 'ACCESSORIES CUSTOM NOTES',
+            key: 'accessoriesCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: layered chains only, no bag, sporty watch, performer props only'
+          }
+        ]
+      },
+      pets: {
+        icon: '🐾',
+        title: 'Pets',
+        subtitle: 'Add a pet or animal companion to the scene.',
+        sections: [
+          {
+            name: 'PET TYPE',
+            key: 'petType',
+            options: ['None', 'Dog', 'Puppy', 'Cat', 'Kitten', 'Rabbit', 'Hamster', 'Guinea pig', 'Ferret', 'Chinchilla', 'Hedgehog', 'Parrot', 'Cockatiel', 'Macaw', 'Canary', 'Lovebird', 'Duck', 'Chicken', 'Turtle', 'Tortoise', 'Gecko', 'Bearded dragon', 'Iguana', 'Snake', 'Ball python', 'Frog', 'Axolotl', 'Goldfish', 'Betta fish', 'Koi', 'Piranhas', 'Angelfish', 'Cichlids', 'Tarantula', 'Mini pig', 'Goat', 'Sheep', 'Horse', 'Pony', 'Monkey', 'Sugar glider']
+          },
+          {
+            name: 'PET SETUP / PLACEMENT',
+            key: 'petSetup',
+            options: ['None', 'by his side', 'sitting beside him', 'resting at his feet', 'curled up in his lap', 'in his arms', 'walking beside him on a leash', 'perched on his shoulder', 'on a stand beside him', 'on the sofa beside him', 'on a plush pet bed nearby', 'nearby in the background', 'in a sleek glass tank behind him', 'inside a huge fish tank in the living room on a stand', 'in a luxury aquarium wall feature', 'in a clear terrarium beside him', 'in a modern cage setup in the background', 'on a window perch nearby']
+          },
+          {
+            name: 'PET CUSTOM NOTES',
+            key: 'petCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: exotic centerpiece tank, fluffy white cat, calm companion energy'
+          }
+        ]
+      },
+      car: {
+        icon: '🚗',
+        title: 'Car',
+        subtitle: 'Pick a vehicle if you want one.',
+        sections: [
+          {
+            name: 'CAR TYPE',
+            key: 'carType',
+            options: ['None', 'Classic car', 'Convertible', 'Custom show car', 'Drift car', 'Electric car', 'Executive sedan', 'Futuristic sports car', 'Grand tourer', 'Hypercar', 'JDM tuner car', 'Luxury coupe', 'Luxury sedan', 'Matte black car', 'Mini supercar', 'Modern muscle car', 'Muscle car', 'Neon-accent car', 'No car', 'Off-road SUV', 'Performance sedan', 'Pickup truck', 'Rally car', 'Retro coupe', 'Roadster', 'Showroom exotic', 'Sport bike', 'Sports coupe', 'Street bike', 'Stretch limo', 'Super SUV', 'Supercar', 'Track car', 'Tuner hatchback', 'Vintage sedan', 'Widebody car', 'Chrome concept car', 'Japanese tuner car', 'Luxury SUV', 'Motorcycle']
+          },
+          {
+            name: 'CAR COLOR / FINISH',
+            key: 'carColor',
+            options: ['None', 'Black', 'Blue', 'Bronze', 'Candy red', 'Carbon fiber', 'Champagne', 'Chrome purple', 'Custom color', 'Deep burgundy', 'Electric blue', 'Emerald green', 'Gloss white', 'Gold', 'Gunmetal', 'Hot pink', 'Iridescent shimmer', 'Jet black', 'Lavender chrome', 'Lime green', 'Matte black', 'Matte gray', 'Metallic chrome', 'Midnight blue', 'Mirror silver', 'Neon glow accents', 'Orange', 'Pearl white', 'Purple', 'Red', 'Rose gold', 'Satin black', 'Silver', 'Sky blue', 'Sunset orange', 'Teal', 'White', 'Wine red', 'Yellow', 'Match outfit']
+          },
+          {
+            name: 'CAR-RELATED POSE',
+            key: 'carPose',
+            options: ['None', 'Arms crossed in front of car', 'Door open pose', 'Driving seat pose', 'Hand on roof', 'Hands in pockets by car', 'Hood lean pose', 'Key-in-hand pose', 'Leaning against the car', 'Looking back beside car', 'Looking over shoulder near car', 'No car pose', 'One foot on bumper', 'One hand on hood', 'Passenger seat pose', 'Resting elbow on car', 'Sitting in trunk edge pose', 'Sitting on hood', 'Standing beside the car', 'Walking away from car', 'Wiping down the car', 'Standing in front of headlights', 'Kneeling beside wheel', 'Door frame lean', 'Hands on roof pose', 'Open trunk pose', 'By the driver door', 'Casual side lean', 'Front bumper stance', 'Hero pose by car', 'Mirror check pose', 'Seatbelt pose', 'Sunroof pose', 'Tire kick pose', 'Under neon car lights', 'Window lean pose', 'Against fender pose', 'Roof sit pose', 'Hood squat pose', 'Cross-legged on hood']
+          },
+          {
+            name: 'CAR CUSTOM NOTES',
+            key: 'carCustomNotes',
+            isTextInput: true,
+            placeholder: 'Example: wet reflections, luxury detailing, off-road mud, tinted windows'
+          }
+        ]
+      },
+      scene: {
+        icon: '🎬',
+        title: 'Scene, Pose & Camera',
+        subtitle: 'Place the character in a setting.',
+        sections: [
+          {
+            name: 'SCENE / BACKGROUND',
+            key: 'scene',
+            options: ['None', 'Airport lounge', 'Art studio', 'Basketball court', 'Beach boardwalk', 'Bedroom studio', 'Black void', 'Car showroom', 'City alley', 'City street', 'Clean studio background', 'Coffee shop', 'Concert stage', 'Content studio', 'Desert road', 'Downtown rooftop', 'Fashion runway', 'Garage / showroom', 'Gaming room', 'Garden patio', 'Gym entrance', 'High-rise balcony', 'Hotel lobby', 'Industrial warehouse', 'Japanese street', 'Luxury penthouse', 'Marble hallway', 'Minimal gradient', 'Modern office', 'Music studio', 'Neon tunnel', 'Office', 'Parking garage', 'Podcast room', 'Poolside villa', 'Rooftop', 'Sneaker store', 'Solid color', 'Street court', 'Underground station', 'Outdoor ice rink', 'Frozen lake', 'Winter plaza rink', 'Indoor rink', 'Ski slope', 'Mountain resort', 'Snowboard park', 'Beach shoreline', 'Surf break', 'Calm lake', 'Marina water', 'Lake edge', 'Dock', 'Campsite', 'Forest trail', 'Ranch trail', 'Scenic overlook', 'Carnival midway', 'Festival grounds', 'Yacht deck', 'City park', 'Park path', 'Picnic lawn', 'Snowy cabin exterior', 'Open field', 'Open sky']
+          },
+          {
+            name: 'POSE',
+            key: 'pose',
+            options: ['None', 'Arms crossed', 'Balanced stance', 'Bending down', 'Casual walk', 'Chill pose', 'Confident stance', 'Crouched pose', 'Cross-legged pose', 'Dynamic action pose', 'Hands in pockets', 'Head turn pose', 'Hero stance', 'Holding prop', 'Jumping pose', 'Leaning casually', 'Looking upward', 'One hand in pocket', 'One knee up pose', 'Power pose', 'Relaxed seated pose', 'Running pose', 'Sitting on heel', 'Squatting pose', 'Standing relaxed', 'Stepping forward', 'Straight-on stance', 'Thinking pose', 'Walking pose', 'Wide stance', 'Shoulder lean', 'Phone-check pose', 'Jacket toss pose', 'Half-turn pose', 'Over-the-shoulder pose', 'Wall lean pose', 'Hands clasped pose', 'Confident sit pose', 'Side profile stance', 'Headphones-on pose', 'Gliding on ice', 'Balanced skating stance', 'Turning on ice', 'Mid-skate motion', 'Lacing skates', 'Downhill ski action', 'Carving turn', 'Standing with skis', 'Ski-lift-ready stance', 'Board under arm', 'Riding snowboard stance', 'Jump setup', 'Glide pose', 'Spin pose', 'Carrying surfboard', 'Walking toward waves', 'Standing in surf', 'Casting line', 'Seated by dock', 'Standing with rod', 'Sitting by fire', 'Standing near tent', 'Mounted riding pose', 'Standing beside horse', 'Leaning on rail', 'Dancing pose', 'Walking midway', 'Suspended zipline pose', 'Jump-ready stance', 'Freefall pose', 'Takeoff stance', 'Landing stance', 'Riding bike pose']
+          },
+          {
+            name: 'WEATHER',
+            key: 'weather',
+            options: ['None', 'Clear', 'Sunny', 'Partly cloudy', 'Cloudy', 'Overcast', 'Rainy', 'Drizzle', 'Stormy', 'Snowy', 'Windy', 'Sunset', 'Sunrise', 'Golden hour', 'Night', 'Humid', 'Tropical heat', 'Crisp autumn air']
+          },
+          {
+            name: 'FOG / ATMOSPHERE',
+            key: 'fogAtmosphere',
+            options: ['None', 'Light fog', 'Dense fog', 'Rolling mist', 'Ground fog', 'Ocean mist', 'Mountain mist', 'Rain mist', 'Frost haze', 'Cinematic haze', 'Smoky haze', 'Dusty air', 'Steam haze', 'Neon fog', 'Atmospheric glow']
+          },
+          {
+            name: 'ACTIVITY / LIFESTYLE',
+            key: 'activityLifestyle',
+            options: ['None', 'Walking on the beach', 'Sitting by the ocean', 'Jet skiing', 'Surfing', 'Paddleboarding', 'Parasailing', 'Bungee jumping', 'Skydiving', 'Ziplining', 'Skiing', 'Snowboarding', 'Ice skating', 'Roller skating', 'Walking a dog at the park', 'Jogging at the park', 'Picnic at the park', 'Hiking trail', 'Riding a bike', 'Fishing by the lake', 'Camping', 'Horseback riding', 'On a yacht', 'At a carnival', 'At a festival', 'Road trip stop', 'At the boardwalk', 'By a mountain cabin']
+          },
+          {
+            name: 'SCENE CUSTOM NOTES',
+            key: 'customNotes',
+            isTextInput: true,
+            placeholder: 'Example: splashing water, flying snow, dramatic stage smoke, windy shoreline'
+          }
+        ]
+      }
+    };
+
+    const presetMap = {
+      'After-Hours Creative': {
+        characterStyle: 'Cinematic Realism',
+        race: 'Mixed',
+        skinTone: 'Caramel',
+        bodyType: 'Lean athletic',
+        hairstyle: 'Low fade',
+        expression: 'Confident',
+        clothingStyle: 'Creative / artsy',
+        topType: 'Graphic tee',
+        topColor: 'Black',
+        bottomType: 'Loose-fit trousers',
+        bottomColor: 'Charcoal',
+        shoeStyle: 'Designer sneakers',
+        shoeColor: 'Black',
+        accessories: ['Chain', 'Rings'],
+        handProp: 'Camera',
+        scene: 'Art studio',
+        pose: 'Standing relaxed'
+      },
+      'Athletic Street King': {
+        characterStyle: 'Hyper-realistic',
+        race: 'Black / African American',
+        skinTone: 'Golden brown',
+        bodyType: 'Athletic',
+        hairstyle: 'Low fade',
+        expression: 'Serious',
+        clothingStyle: 'Athletic / sport',
+        topType: 'Hooded track jacket',
+        topColor: 'Black',
+        bottomType: 'Slim joggers',
+        bottomColor: 'Black',
+        shoeStyle: 'Training sneakers',
+        shoeColor: 'Black',
+        accessories: ['Gym bag'],
+        handProp: 'Water bottle',
+        carType: 'Japanese tuner car',
+        carColor: 'Blue',
+        carPose: 'One foot on bumper',
+        scene: 'Gym entrance',
+        pose: 'Confident stance'
+      },
+      'Beach Boardwalk Star': {
+        characterStyle: 'Illustrated',
+        race: 'Afro-Latino',
+        skinTone: 'Mahogany',
+        bodyType: 'Lean',
+        hairstyle: 'Braids tied back',
+        facialHair: 'French beard',
+        expression: 'Happy',
+        headAccessory: 'Newsboy cap',
+        clothingStyle: 'Y2K inspired',
+        topType: 'Tank top',
+        topColor: 'Blue',
+        bottomType: 'Jean shorts',
+        bottomColor: 'Light wash',
+        shoeStyle: 'Classic sneakers',
+        shoeColor: 'White',
+        accessories: ['Messenger bag'],
+        handProp: 'Key fob',
+        carType: 'Drift car',
+        carColor: 'Teal',
+        carPose: 'Hands in pockets by car',
+        scene: 'Beach boardwalk',
+        pose: 'Balanced stance'
+      },
+      'Bold Minimalist': {
+        characterStyle: 'Photorealistic',
+        race: 'White',
+        skinTone: 'Beige',
+        bodyType: 'Slim',
+        hairstyle: 'Buzz cut',
+        expression: 'Stoic',
+        clothingStyle: 'Minimalist',
+        topType: 'T-shirt',
+        topColor: 'White',
+        bottomType: 'Straight-leg pants',
+        bottomColor: 'Black',
+        shoeStyle: 'Minimal sneakers',
+        shoeColor: 'White',
+        accessories: ['Watch'],
+        handProp: 'Nothing',
+        scene: 'Clean studio background',
+        pose: 'Straight-on stance'
+      },
+      'Campus Legend': {
+        characterStyle: 'Cinematic Realism',
+        race: 'Black / African American',
+        skinTone: 'Mocha',
+        bodyType: 'Athletic',
+        hairstyle: 'High-top fade',
+        expression: 'Confident smirk',
+        clothingStyle: 'Casual streetwear',
+        topType: 'Baseball jersey',
+        topColor: 'Royal blue',
+        bottomType: 'Jeans',
+        bottomColor: 'Light wash',
+        shoeStyle: 'Basketball sneakers',
+        shoeColor: 'White',
+        accessories: ['Backpack'],
+        handProp: 'Book',
+        scene: 'Modern office',
+        pose: 'Casual walk'
+      },
+      'CEO Flex': {
+        characterStyle: 'Luxury Editorial',
+        race: 'Black / African American',
+        skinTone: 'Espresso',
+        bodyType: 'Tall',
+        hairstyle: 'Temple fade',
+        facialHair: 'Short boxed beard',
+        expression: 'Sharp stare',
+        clothingStyle: 'Executive casual',
+        topType: 'Blazer',
+        topColor: 'Black',
+        bottomType: 'Suit trousers',
+        bottomColor: 'Black',
+        shoeStyle: 'Luxury dress shoes',
+        shoeColor: 'Black',
+        accessories: ['Luxury watch', 'Cufflinks'],
+        handProp: 'Briefcase',
+        carType: 'Executive sedan',
+        carColor: 'Black',
+        carPose: 'Standing beside the car',
+        scene: 'Modern office',
+        pose: 'Power pose'
+      },
+      'Chill Guy Era': {
+        characterStyle: 'Semi-Chibi',
+        race: 'Latino',
+        skinTone: 'Honey',
+        bodyType: 'Average',
+        hairstyle: 'Waves',
+        expression: 'Chill',
+        clothingStyle: 'Lounge / relaxed',
+        topType: 'Hoodie',
+        topColor: 'Gray',
+        bottomType: 'Joggers',
+        bottomColor: 'Gray',
+        shoeStyle: 'Classic sneakers',
+        shoeColor: 'White',
+        accessories: ['Smartwatch'],
+        handProp: 'Coffee cup',
+        scene: 'Coffee shop',
+        pose: 'Hands in pockets'
+      },
+      'City Night Drip': {
+        characterStyle: 'Cinematic Realism',
+        race: 'Black / African American',
+        skinTone: 'Deep',
+        bodyType: 'Lean athletic',
+        hairstyle: 'Buzz cut',
+        expression: 'Calm',
+        clothingStyle: 'Dark streetwear',
+        topType: 'Hooded track jacket',
+        topColor: 'Black',
+        bottomType: 'Slim joggers',
+        bottomColor: 'Black',
+        shoeStyle: 'High-top sneakers',
+        shoeColor: 'Black and white',
+        accessories: ['Earrings'],
+        handProp: 'Phone',
+        scene: 'City street',
+        pose: 'Hands in pockets'
+      },
+      'Clean Luxury': {
+        characterStyle: 'Luxury Editorial',
+        race: 'Mixed',
+        skinTone: 'Butterscotch',
+        bodyType: 'Model-slim',
+        hairstyle: 'Mid fade',
+        expression: 'Magnetic',
+        clothingStyle: 'Luxury / designer',
+        topType: 'Satiny shirt',
+        topColor: 'Cream',
+        bottomType: 'Pleated trousers',
+        bottomColor: 'Tan',
+        shoeStyle: 'Designer loafers',
+        shoeColor: 'Ivory',
+        accessories: ['Luxury watch', 'Rings'],
+        handProp: 'Nothing',
+        scene: 'Luxury penthouse',
+        pose: 'Standing relaxed'
+      },
+      'Coffee Run Cool': {
+        characterStyle: 'Realistic',
+        race: 'White',
+        skinTone: 'Sand',
+        bodyType: 'Lean',
+        hairstyle: 'Taper fade',
+        expression: 'Slight smile',
+        clothingStyle: 'Elevated basics',
+        topType: 'Cardigan',
+        topColor: 'Brown',
+        bottomType: 'Chinos',
+        bottomColor: 'Khaki',
+        shoeStyle: 'Low-top sneakers',
+        shoeColor: 'White and gum sole',
+        accessories: ['Glasses'],
+        handProp: 'Coffee cup',
+        scene: 'Coffee shop',
+        pose: 'Casual walk'
+      },
+      'Content Creator Pro': {
+        characterStyle: 'Photorealistic',
+        race: 'Black / African American',
+        skinTone: 'Caramel',
+        bodyType: 'Average',
+        hairstyle: 'Curly top fade',
+        expression: 'Focused',
+        clothingStyle: 'Content creator fit',
+        topType: 'Graphic tee',
+        topColor: 'Black',
+        bottomType: 'Cargo pants',
+        bottomColor: 'Olive',
+        shoeStyle: 'Designer sneakers',
+        shoeColor: 'White',
+        accessories: ['Backpack', 'Watch'],
+        handProp: 'Camera',
+        scene: 'Content studio',
+        pose: 'Holding prop'
+      },
+      'Downtown Streetwear': {
+        characterStyle: 'Hyper-realistic',
+        race: 'Black / African American',
+        skinTone: 'Deep rich',
+        bodyType: 'Athletic',
+        hairstyle: 'Buzz cut',
+        expression: 'Calm',
+        clothingStyle: 'Urban streetwear',
+        topType: 'Hooded track jacket',
+        topColor: 'Black',
+        bottomType: 'Slim joggers',
+        bottomColor: 'Black',
+        shoeStyle: 'High-top sneakers',
+        shoeColor: 'White',
+        accessories: ['Earrings'],
+        handProp: 'Phone',
+        scene: 'City alley',
+        pose: 'Hands in pockets'
+      },
+      'Executive Edge': {
+        characterStyle: 'Illustrated',
+        race: 'Afro-Latino',
+        skinTone: 'Mahogany',
+        bodyType: 'Lean',
+        hairstyle: 'Braids tied back',
+        facialHair: 'French beard',
+        expression: 'Happy',
+        headAccessory: 'Newsboy cap',
+        clothingStyle: 'Y2K inspired',
+        topType: 'Tank top',
+        topColor: 'Blue',
+        bottomType: 'Jean shorts',
+        bottomColor: 'Light wash',
+        shoeStyle: 'Classic sneakers',
+        shoeColor: 'White',
+        accessories: ['Messenger bag'],
+        handProp: 'Key fob',
+        carType: 'Drift car',
+        carColor: 'Teal',
+        carPose: 'Hands in pockets by car',
+        scene: 'Beach boardwalk',
+        pose: 'Balanced stance'
+      },
+      'Future Street Hero': {
+        characterStyle: 'Sci-fi Render',
+        race: 'Asian',
+        skinTone: 'Light-medium',
+        bodyType: 'Lean athletic',
+        hairstyle: 'High fade',
+        expression: 'Determined',
+        clothingStyle: 'Futuristic streetwear',
+        topType: 'Tech jacket',
+        topColor: 'Silver',
+        bottomType: 'Techwear pants',
+        bottomColor: 'Black',
+        shoeStyle: 'Cyber street sneakers',
+        shoeColor: 'Electric blue glow',
+        accessories: ['Gloves'],
+        handProp: 'Drone remote',
+        scene: 'Neon tunnel',
+        pose: 'Hero stance'
+      },
+      'Garage Showroom Boss': {
+        characterStyle: 'Cinematic Realism',
+        race: 'Black / African American',
+        skinTone: 'Chocolate',
+        bodyType: 'Muscular',
+        hairstyle: 'Low fade',
+        expression: 'Bold',
+        clothingStyle: 'Street luxe',
+        topType: 'Graphic tee',
+        topColor: 'Black',
+        bottomType: 'Stacked jeans',
+        bottomColor: 'Dark wash',
+        shoeStyle: 'Designer sneakers',
+        shoeColor: 'Red',
+        accessories: ['Chain', 'Watch'],
+        handProp: 'Car keys',
+        carType: 'Custom show car',
+        carColor: 'Metallic chrome',
+        carPose: 'Arms crossed in front of car',
+        scene: 'Garage / showroom',
+        pose: 'Confident stance'
+      },
+      'Gym Entrance Power': {
+        characterStyle: 'Hyper-realistic',
+        race: 'Black / African American',
+        skinTone: 'Golden brown',
+        bodyType: 'Athletic',
+        hairstyle: 'Low fade',
+        facialHair: 'Clean shaven',
+        expression: 'Serious',
+        clothingStyle: 'Athletic / sport',
+        topType: 'Hooded track jacket',
+        topColor: 'Black',
+        bottomType: 'Slim joggers',
+        bottomColor: 'Black',
+        shoeStyle: 'Training sneakers',
+        shoeColor: 'Black',
+        accessories: ['Gym bag'],
+        handProp: 'Water bottle',
+        carType: 'Japanese tuner car',
+        carColor: 'Blue',
+        carPose: 'One foot on bumper',
+        scene: 'Gym entrance',
+        pose: 'Confident stance'
+      },
+      'High Fashion Rebel': {
+        characterStyle: 'High Fashion Poster',
+        race: 'Mixed',
+        skinTone: 'Sun-kissed tan',
+        bodyType: 'Model-slim',
+        hairstyle: 'High-top twists',
+        expression: 'Fierce',
+        clothingStyle: 'High fashion',
+        topType: 'Leather jacket',
+        topColor: 'Burgundy',
+        bottomType: 'Leather pants',
+        bottomColor: 'Black',
+        shoeStyle: 'Boots',
+        shoeColor: 'Black',
+        accessories: ['Statement necklace', 'Sunglasses'],
+        handProp: 'Nothing',
+        scene: 'Fashion runway',
+        pose: 'Walking pose'
+      },
+      'Luxury Lounge': {
+        characterStyle: 'Luxury Editorial',
+        race: 'Middle Eastern',
+        skinTone: 'Olive',
+        bodyType: 'Tall and lean',
+        hairstyle: 'Man bun',
+        facialHair: 'Trimmed beard',
+        expression: 'Sultry',
+        clothingStyle: 'Soft luxury',
+        topType: 'Satiny shirt',
+        topColor: 'Wine',
+        bottomType: 'Pleated trousers',
+        bottomColor: 'Black',
+        shoeStyle: 'Designer loafers',
+        shoeColor: 'Black',
+        accessories: ['Luxury watch', 'Pendant necklace'],
+        handProp: 'Drink cup',
+        scene: 'Hotel lobby',
+        pose: 'Standing relaxed'
+      },
+      'Midnight Runner': {
+        characterStyle: 'Cinematic Realism',
+        race: 'Black / African American',
+        skinTone: 'Deep',
+        bodyType: 'Runner build',
+        hairstyle: 'Buzz cut',
+        expression: 'Focused',
+        clothingStyle: 'Athletic / sport',
+        topType: 'Compression tee',
+        topColor: 'Black',
+        bottomType: 'Training shorts',
+        bottomColor: 'Black',
+        shoeStyle: 'Running shoes',
+        shoeColor: 'Infrared glow',
+        accessories: ['Smartwatch'],
+        handProp: 'Nothing',
+        scene: 'City street',
+        pose: 'Running pose'
+      },
+      'Modern Royalty': {
+        characterStyle: 'Luxury Editorial',
+        race: 'Black / African American',
+        skinTone: 'Rich brown',
+        bodyType: 'Tall',
+        hairstyle: 'Short locs',
+        facialHair: 'Short beard',
+        expression: 'Victorious',
+        headAccessory: 'No headwear',
+        clothingStyle: 'Luxury / designer',
+        topType: 'Tailored coat',
+        topColor: 'Cream',
+        bottomType: 'Suit trousers',
+        bottomColor: 'Black',
+        shoeStyle: 'Luxury dress shoes',
+        shoeColor: 'Gold accent',
+        accessories: ['Statement necklace', 'Rings'],
+        handProp: 'Nothing',
+        scene: 'Marble hallway',
+        pose: 'Standing relaxed'
+      },
+      'Neon Dreamer': {
+        characterStyle: 'Glossy 3D',
+        race: 'Pacific Islander',
+        skinTone: 'Deep',
+        bodyType: 'Custom build',
+        hairstyle: 'High-top twists',
+        expression: 'Bold',
+        clothingStyle: 'Lounge / relaxed',
+        topType: 'Graphic tee',
+        topColor: 'Brown',
+        bottomType: 'Sweatpants',
+        bottomColor: 'Gray',
+        shoeStyle: 'LED light-up sneakers',
+        shoeColor: 'Neon glow',
+        accessories: ['Backpack'],
+        handProp: 'Microphone',
+        carType: 'Chrome concept car',
+        carColor: 'Metallic chrome',
+        carPose: 'Standing beside the car',
+        scene: 'Solid color',
+        pose: 'Walking pose'
+      },
+      'Office Icon': {
+        characterStyle: 'Cinematic Realism',
+        race: 'Black / African American',
+        skinTone: 'Mocha',
+        bodyType: 'Average',
+        hairstyle: 'Low fade',
+        expression: 'Serious',
+        clothingStyle: 'Office casual',
+        topType: 'Hooded track jacket',
+        topColor: 'Gray',
+        bottomType: 'Shorts',
+        bottomColor: 'Black',
+        shoeStyle: 'Classic sneakers',
+        shoeColor: 'White',
+        accessories: ['Messenger bag'],
+        handProp: 'Laptop',
+        scene: 'Office',
+        pose: 'Holding prop'
+      },
+      'Retro Throwback': {
+        characterStyle: 'Retro Illustration',
+        race: 'Latino',
+        skinTone: 'Honey',
+        bodyType: 'Slim',
+        hairstyle: 'Rounded afro',
+        expression: 'Playful',
+        clothingStyle: 'Retro / throwback',
+        topType: 'Polo shirt',
+        topColor: 'Mustard',
+        bottomType: 'Jeans',
+        bottomColor: 'Light wash',
+        shoeStyle: 'Classic sneakers',
+        shoeColor: 'White',
+        accessories: ['Watch'],
+        handProp: 'Vinyl record',
+        scene: 'Music studio',
+        pose: 'Chill pose'
+      },
+      'Rooftop Statement': {
+        characterStyle: 'Photorealistic',
+        race: 'Black / African American',
+        skinTone: 'Espresso',
+        bodyType: 'Tall and lean',
+        hairstyle: 'High fade',
+        expression: 'Bold',
+        clothingStyle: 'Bold statement fit',
+        topType: 'Blazer',
+        topColor: 'Red',
+        bottomType: 'Slim trousers',
+        bottomColor: 'Black',
+        shoeStyle: 'Dress shoes',
+        shoeColor: 'Black',
+        accessories: ['Sunglasses', 'Luxury watch'],
+        handProp: 'Phone',
+        scene: 'Rooftop',
+        pose: 'Power pose'
+      },
+      'Studio Muse': {
+        characterStyle: 'Dreamlike Editorial',
+        race: 'Mixed',
+        skinTone: 'Warm undertone',
+        bodyType: 'Lean',
+        hairstyle: 'Curly afro',
+        expression: 'Soft smile',
+        clothingStyle: 'Creative / artsy',
+        topType: 'Open shirt',
+        topColor: 'Cream',
+        bottomType: 'Loose-fit trousers',
+        bottomColor: 'Tan',
+        shoeStyle: 'Loafers',
+        shoeColor: 'Brown',
+        accessories: ['Pendant necklace'],
+        handProp: 'Polaroid camera',
+        scene: 'Art studio',
+        pose: 'Standing relaxed'
+      }
+    };
+
+    const PROMPT_HISTORY_KEY = 'maleCharacterPromptHistory';
+
+    let selections = {};
+    let activeCategory = 'style';
+    let lockedKeys = {};
+
+    const keyCategoryMap = Object.entries(categories).reduce((acc, [categoryKey, category]) => {
+      category.sections.forEach(section => {
+        acc[section.key] = categoryKey;
+      });
+      return acc;
+    }, {});
+
+    function getCategoryForKey(key) {
+      return keyCategoryMap[key];
+    }
+
+    function isCategoryLocked(categoryKey) {
+      return false;
+    }
+
+    function isKeyLocked(key) {
+      return !!lockedKeys[key];
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDisplayValue(value) {
+      if (Array.isArray(value)) {
+        return value.filter(v => v !== 'None').join(', ') || 'None';
+      }
+      return value;
+    }
+
+    function titleCase(value = '') {
+      return String(value)
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+    }
+
+    function formatPetLabel(value = '') {
+      const pet = String(value).trim();
+      if (!pet || pet === 'None') return '';
+      const pluralPets = new Set(['Piranhas', 'Koi', 'Cichlids', 'Goldfish', 'Angelfish']);
+      const lowerPet = pet.toLowerCase();
+      if (pluralPets.has(pet)) return lowerPet;
+      const article = /^[aeiou]/i.test(pet) ? 'an' : 'a';
+      return `${article} ${lowerPet}`;
+    }
+
+    let promptHistoryMemory = [];
+
+    function canUseLocalStorage() {
+      try {
+        const testKey = '__prompt_history_test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    const promptHistoryStorageAvailable = canUseLocalStorage();
+
+    function applyPreset(presetName) {
+      const presetValues = presetMap[presetName];
+      if (!presetValues) return;
+
+      const nextSelections = { ...selections };
+
+      if (!isKeyLocked('preset')) {
+        nextSelections.preset = presetName;
+      }
+
+      Object.entries(presetValues).forEach(([key, value]) => {
+        if (!isKeyLocked(key)) {
+          nextSelections[key] = Array.isArray(value) ? [...value] : value;
+        }
+      });
+
+      selections = nextSelections;
+    }
+
+    function clearAllSelections() {
+      const nextSelections = {};
+      Object.entries(selections).forEach(([key, value]) => {
+        if (isKeyLocked(key)) {
+          nextSelections[key] = Array.isArray(value) ? [...value] : value;
+        }
+      });
+      selections = nextSelections;
+      syncSelectionsWithActivity();
+      renderOptions();
+      updateSummary();
+      updatePreview();
+      showInlineMessage('✅ Cleared unlocked selections');
+    }
+
+    const randomSectionOptionsByKey = Object.values(categories).reduce((acc, category) => {
+      category.sections.forEach(section => {
+        acc[section.key] = section.options || [];
+      });
+      return acc;
+    }, {});
+
+    const randomAccessoryGroups = {
+      neck: ['Chain', 'Dog tag necklace', 'Layered chains', 'Pendant necklace', 'Silver chain', 'Statement necklace'],
+      wrist: ['Arm cuff', 'Bracelet', 'Luxury watch', 'Smartwatch', 'Stacked bracelets', 'Watch'],
+      hands: ['Band ring', 'Hand jewelry', 'Rings'],
+      face: ['Glasses', 'Sunglasses'],
+      bag: ['Backpack', 'Crossbody bag', 'Duffel bag', 'Gym bag', 'Messenger bag', 'Mini bag'],
+      ears: ['Diamond studs', 'Ear cuff', 'Earrings', 'Stud earrings'],
+      formal: ['Brooch', 'Cufflinks', 'Pocket square', 'Tie clip'],
+      edge: ['Face gems', 'Fingerless gloves', 'Gloves'],
+      misc: ['Designer belt', 'Keychain clip', 'Neck scarf', 'Waist chain']
+    };
+
+    const royalAccessoryOptions = ['Luxury watch', 'Watch', 'Statement necklace', 'Pendant necklace', 'Rings', 'Sunglasses', 'Diamond studs', 'Stud earrings', 'Cufflinks', 'Brooch'];
+    const royalBlockedAccessories = ['Dog tag necklace', 'Gym bag', 'Duffel bag', 'Messenger bag', 'Backpack', 'Crossbody bag', 'Face gems', 'Fingerless gloves'];
+
+    const waterActivities = ['Walking on the beach', 'Sitting by the ocean', 'Jet skiing', 'Surfing', 'Paddleboarding', 'Parasailing', 'On a yacht', 'At the boardwalk'];
+    const extremeActivities = ['Bungee jumping', 'Skydiving', 'Ziplining', 'Skiing', 'Snowboarding'];
+    const casualOutdoorActivities = ['Walking a dog at the park', 'Jogging at the park', 'Picnic at the park', 'Hiking trail', 'Riding a bike', 'Fishing by the lake', 'Camping', 'Horseback riding', 'Road trip stop', 'By a mountain cabin'];
+    const leisureActivities = ['At a carnival', 'At a festival', 'Ice skating', 'Roller skating'];
+    const indoorActivitySafeScenes = ['Airport lounge', 'Art studio', 'Bedroom studio', 'Black void', 'Car showroom', 'Clean studio background', 'Coffee shop', 'Concert stage', 'Content studio', 'Fashion runway', 'Gaming room', 'Hotel lobby', 'Industrial warehouse', 'Luxury penthouse', 'Marble hallway', 'Minimal gradient', 'Modern office', 'Music studio', 'Neon tunnel', 'Office', 'Podcast room', 'Sneaker store', 'Solid color', 'Underground station'];
+
+
+    const activityEnvironmentMap = {
+      'Ice skating': {
+        scenes: ['Outdoor ice rink', 'Frozen lake', 'Winter plaza rink', 'Indoor rink'],
+        weather: ['Snowy', 'Overcast', 'Cloudy'],
+        fogAtmosphere: ['Frost haze', 'Light fog', 'Atmospheric glow'],
+        shoeStyles: ['Ice skates', 'Figure skates', 'Hockey skates'],
+        clothingStyles: ['Athletic / sport', 'Sporty luxe', 'Bold statement fit'],
+        topTypes: ['Fitted skating jacket', 'Thermal top', 'Knit sweater', 'Winter coat'],
+        bottomTypes: ['Leggings', 'Warm pants', 'Slim trousers'],
+        headAccessories: ['Headband', 'Beanie', 'Ear warmer', 'No headwear'],
+        accessories: ['Gloves', 'Scarf'],
+        handProps: ['Nothing', 'Hot drink', 'Pair of skates'],
+        poses: ['Gliding on ice', 'Balanced skating stance', 'Turning on ice', 'Mid-skate motion', 'Lacing skates'],
+        allowCar: false
+      },
+      'Skiing': {
+        scenes: ['Ski slope', 'Mountain resort', 'Snowy cabin exterior'],
+        weather: ['Snowy', 'Overcast', 'Cloudy', 'Windy'],
+        fogAtmosphere: ['Mountain mist', 'Frost haze', 'Light fog'],
+        shoeStyles: ['Ski boots'],
+        clothingStyles: ['Athletic / sport', 'Sporty luxe'],
+        topTypes: ['Ski jacket', 'Winter coat', 'Half-zip pullover', 'Thermal shirt'],
+        bottomTypes: ['Snow pants', 'Track pants', 'Joggers'],
+        headAccessories: ['Ski goggles', 'Beanie', 'No headwear'],
+        accessories: ['Gloves', 'Goggles', 'Scarf'],
+        handProps: ['Nothing', 'Pair of skis'],
+        poses: ['Downhill ski action', 'Carving turn', 'Standing with skis', 'Ski-lift-ready stance'],
+        allowCar: false
+      },
+      'Snowboarding': {
+        scenes: ['Snowboard park', 'Ski slope', 'Mountain resort'],
+        weather: ['Snowy', 'Overcast', 'Cloudy', 'Windy'],
+        fogAtmosphere: ['Mountain mist', 'Frost haze', 'Light fog'],
+        shoeStyles: ['Snowboard boots'],
+        clothingStyles: ['Athletic / sport', 'Techwear', 'Casual streetwear'],
+        topTypes: ['Snowboard jacket', 'Ski jacket', 'Hoodie', 'Track jacket'],
+        bottomTypes: ['Snow pants', 'Cargo pants', 'Joggers'],
+        headAccessories: ['Ski goggles', 'Beanie', 'No headwear'],
+        accessories: ['Gloves', 'Goggles'],
+        handProps: ['Snowboard', 'Nothing'],
+        poses: ['Board under arm', 'Riding snowboard stance', 'Jump setup', 'Confident stance'],
+        allowCar: false
+      },
+      'Roller skating': {
+        scenes: ['Indoor rink', 'Beach boardwalk', 'Street court', 'Carnival midway'],
+        weather: ['Clear', 'Sunset', 'Night', 'Golden hour'],
+        fogAtmosphere: ['Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Roller skates'],
+        clothingStyles: ['Athletic / sport', 'Retro / throwback', 'Casual streetwear'],
+        topTypes: ['Graphic tee', 'Track jacket', 'Bomber jacket', 'Tank top'],
+        bottomTypes: ['Shorts', 'Leggings', 'Joggers', 'Training shorts'],
+        headAccessories: ['Headband', 'No headwear', 'Beanie'],
+        accessories: ['Watch', 'Sunglasses'],
+        handProps: ['Nothing', 'Headphones'],
+        poses: ['Glide pose', 'Spin pose', 'Balanced stance', 'Stepping forward'],
+        allowCar: false
+      },
+      'Walking on the beach': {
+        scenes: ['Beach shoreline', 'Beach boardwalk', 'Poolside villa'],
+        weather: ['Sunny', 'Clear', 'Golden hour', 'Partly cloudy'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Sandals', 'Slip-on sneakers'],
+        clothingStyles: ['Vacation style', 'Casual streetwear', 'Elevated basics'],
+        topTypes: ['Open shirt', 'Tank top', 'T-shirt', 'Polo shirt'],
+        bottomTypes: ['Shorts', 'Drawstring pants', 'Athletic shorts'],
+        headAccessories: ['No headwear', 'Sun hat', 'Baseball cap'],
+        accessories: ['Sunglasses', 'Pendant necklace'],
+        handProps: ['Drink cup', 'Sunglasses in hand', 'Nothing'],
+        poses: ['Walking pose', 'Casual walk', 'Standing relaxed'],
+        allowCar: false
+      },
+      'Sitting by the ocean': {
+        scenes: ['Beach shoreline', 'Beach boardwalk', 'Yacht deck'],
+        weather: ['Sunny', 'Clear', 'Golden hour', 'Partly cloudy'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Sandals', 'Slip-on sneakers'],
+        clothingStyles: ['Vacation style', 'Soft luxury', 'Casual streetwear'],
+        topTypes: ['Open shirt', 'Tank top', 'T-shirt', 'Polo shirt'],
+        bottomTypes: ['Shorts', 'Drawstring pants', 'Athletic shorts'],
+        headAccessories: ['No headwear', 'Sun hat', 'Baseball cap'],
+        accessories: ['Sunglasses', 'Pendant necklace'],
+        handProps: ['Drink cup', 'Book', 'Nothing'],
+        poses: ['Relaxed seated pose', 'Standing relaxed', 'Leaning casually'],
+        allowCar: false
+      },
+      'Jet skiing': {
+        scenes: ['Marina water', 'Beach shoreline', 'Calm lake'],
+        weather: ['Sunny', 'Clear', 'Windy', 'Tropical heat'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Water shoes'],
+        clothingStyles: ['Athletic / sport', 'Vacation style'],
+        topTypes: ['Life vest', 'Compression tee', 'Tank top'],
+        bottomTypes: ['Athletic shorts', 'Board shorts', 'Training shorts'],
+        headAccessories: ['No headwear', 'Headband', 'Baseball cap'],
+        accessories: ['Sunglasses'],
+        handProps: ['Nothing'],
+        poses: ['Dynamic action pose', 'Confident stance', 'Stepping forward'],
+        allowCar: false
+      },
+      'Surfing': {
+        scenes: ['Beach shoreline', 'Surf break'],
+        weather: ['Sunny', 'Clear', 'Golden hour', 'Windy'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Water shoes'],
+        clothingStyles: ['Athletic / sport', 'Vacation style'],
+        topTypes: ['Rash guard', 'Compression tee', 'Tank top'],
+        bottomTypes: ['Board shorts', 'Athletic shorts'],
+        headAccessories: ['No headwear', 'Headband'],
+        accessories: ['Sunglasses'],
+        handProps: ['Surfboard'],
+        poses: ['Carrying surfboard', 'Walking toward waves', 'Standing in surf'],
+        allowCar: false
+      },
+      'Paddleboarding': {
+        scenes: ['Calm lake', 'Beach shoreline', 'Marina water'],
+        weather: ['Sunny', 'Clear', 'Golden hour', 'Windy'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Water shoes'],
+        clothingStyles: ['Athletic / sport', 'Vacation style'],
+        topTypes: ['Life vest', 'Compression tee', 'Tank top'],
+        bottomTypes: ['Board shorts', 'Athletic shorts', 'Training shorts'],
+        headAccessories: ['No headwear', 'Headband', 'Baseball cap'],
+        accessories: ['Sunglasses'],
+        handProps: ['Paddle'],
+        poses: ['Balanced stance', 'Standing relaxed', 'Holding prop'],
+        allowCar: false
+      },
+      'Parasailing': {
+        scenes: ['Beach shoreline', 'Marina water', 'Poolside villa'],
+        weather: ['Sunny', 'Clear', 'Windy', 'Golden hour'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Water shoes'],
+        clothingStyles: ['Athletic / sport', 'Vacation style'],
+        topTypes: ['Life vest', 'Compression tee', 'Tank top'],
+        bottomTypes: ['Board shorts', 'Athletic shorts', 'Training shorts'],
+        headAccessories: ['No headwear', 'Headband', 'Baseball cap'],
+        accessories: ['Sunglasses'],
+        handProps: ['Nothing'],
+        poses: ['Takeoff stance', 'Landing stance', 'Dynamic action pose'],
+        allowCar: false
+      },
+      'Bungee jumping': {
+        scenes: ['Scenic overlook', 'High-rise balcony', 'Desert road'],
+        weather: ['Clear', 'Sunny', 'Windy', 'Cloudy'],
+        fogAtmosphere: ['Atmospheric glow', 'Light fog', 'Mountain mist'],
+        shoeStyles: ['Hiking boots', 'Trail runners', 'Cross-trainers'],
+        clothingStyles: ['Athletic / sport', 'Techwear', 'Casual streetwear'],
+        topTypes: ['Compression tee', 'Hoodie', 'Track jacket'],
+        bottomTypes: ['Cargo pants', 'Joggers', 'Track pants'],
+        headAccessories: ['No headwear', 'Headband', 'Baseball cap'],
+        accessories: ['Watch'],
+        handProps: ['Nothing'],
+        poses: ['Jump-ready stance', 'Dynamic action pose', 'Power pose'],
+        allowCar: false
+      },
+      'Skydiving': {
+        scenes: ['Open sky', 'Scenic overlook', 'Minimal gradient'],
+        weather: ['Clear', 'Sunny', 'Partly cloudy'],
+        fogAtmosphere: ['Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Hiking boots', 'Trail runners', 'Cross-trainers'],
+        clothingStyles: ['Athletic / sport', 'Techwear'],
+        topTypes: ['Compression tee', 'Track jacket', 'Half-zip pullover'],
+        bottomTypes: ['Cargo pants', 'Joggers', 'Track pants'],
+        headAccessories: ['No headwear', 'Headband'],
+        accessories: ['Watch'],
+        handProps: ['Nothing'],
+        poses: ['Freefall pose', 'Jump-ready stance', 'Landing stance'],
+        allowCar: false
+      },
+      'Ziplining': {
+        scenes: ['Forest trail', 'Mountain resort', 'Scenic overlook'],
+        weather: ['Clear', 'Sunny', 'Partly cloudy', 'Windy'],
+        fogAtmosphere: ['Mountain mist', 'Light fog', 'Atmospheric glow'],
+        shoeStyles: ['Hiking boots', 'Trail runners', 'Cross-trainers'],
+        clothingStyles: ['Athletic / sport', 'Casual streetwear', 'Techwear'],
+        topTypes: ['Utility jacket', 'Hoodie', 'Track jacket'],
+        bottomTypes: ['Cargo pants', 'Joggers', 'Track pants'],
+        headAccessories: ['No headwear', 'Baseball cap', 'Headband'],
+        accessories: ['Watch'],
+        handProps: ['Nothing'],
+        poses: ['Suspended zipline pose', 'Takeoff stance', 'Landing stance'],
+        allowCar: false
+      },
+      'Walking a dog at the park': {
+        scenes: ['City park', 'Park path', 'Garden patio'],
+        weather: ['Sunny', 'Partly cloudy', 'Golden hour', 'Crisp autumn air'],
+        fogAtmosphere: ['Light fog', 'Atmospheric glow'],
+        shoeStyles: ['Classic sneakers', 'Running shoes', 'Boots'],
+        clothingStyles: ['Casual streetwear', 'Elevated basics', 'Athletic / sport'],
+        topTypes: ['Hoodie', 'T-shirt', 'Open shirt', 'Track jacket'],
+        bottomTypes: ['Joggers', 'Jeans', 'Chinos'],
+        headAccessories: ['No headwear', 'Baseball cap', 'Beanie'],
+        accessories: ['Crossbody bag', 'Sunglasses'],
+        handProps: ['Dog leash'],
+        poses: ['Walking pose', 'Casual walk', 'Standing relaxed'],
+        allowCar: false
+      },
+      'Jogging at the park': {
+        scenes: ['Park path', 'City park', 'Lake edge'],
+        weather: ['Sunny', 'Clear', 'Partly cloudy', 'Crisp autumn air'],
+        fogAtmosphere: ['Light fog', 'Atmospheric glow'],
+        shoeStyles: ['Running shoes', 'Training sneakers'],
+        clothingStyles: ['Athletic / sport'],
+        topTypes: ['Compression tee', 'Tank top', 'Track jacket', 'Hooded track jacket'],
+        bottomTypes: ['Training shorts', 'Joggers', 'Track pants'],
+        headAccessories: ['No headwear', 'Headband', 'Baseball cap'],
+        accessories: ['Smartwatch'],
+        handProps: ['Water bottle', 'Nothing'],
+        poses: ['Running pose', 'Stepping forward', 'Power pose'],
+        allowCar: false
+      },
+      'Picnic at the park': {
+        scenes: ['Picnic lawn', 'City park', 'Lake edge'],
+        weather: ['Sunny', 'Golden hour', 'Partly cloudy', 'Clear'],
+        fogAtmosphere: ['Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Classic sneakers', 'Sandals', 'Slip-on sneakers'],
+        clothingStyles: ['Lounge / relaxed', 'Vacation style', 'Elevated basics'],
+        topTypes: ['T-shirt', 'Open shirt', 'Cardigan', 'Polo shirt'],
+        bottomTypes: ['Shorts', 'Drawstring pants', 'Chinos'],
+        headAccessories: ['No headwear', 'Sun hat', 'Baseball cap'],
+        accessories: ['Sunglasses', 'Crossbody bag'],
+        handProps: ['Picnic basket', 'Drink cup', 'Book'],
+        poses: ['Relaxed seated pose', 'Standing relaxed', 'Casual walk'],
+        allowCar: false
+      },
+      'Hiking trail': {
+        scenes: ['Forest trail', 'Scenic overlook', 'Mountain resort'],
+        weather: ['Clear', 'Cloudy', 'Crisp autumn air', 'Windy'],
+        fogAtmosphere: ['Mountain mist', 'Light fog', 'Ground fog'],
+        shoeStyles: ['Hiking boots', 'Trail runners', 'Boots'],
+        clothingStyles: ['Athletic / sport', 'Casual streetwear', 'Western modern'],
+        topTypes: ['Utility jacket', 'Hoodie', 'Thermal shirt'],
+        bottomTypes: ['Cargo pants', 'Joggers', 'Shorts'],
+        headAccessories: ['No headwear', 'Baseball cap', 'Beanie'],
+        accessories: ['Backpack', 'Sunglasses'],
+        handProps: ['Water bottle', 'Nothing'],
+        poses: ['Walking pose', 'Stepping forward', 'Standing relaxed'],
+        allowCar: false
+      },
+      'Riding a bike': {
+        scenes: ['Park path', 'Beach boardwalk', 'City street'],
+        weather: ['Sunny', 'Clear', 'Golden hour', 'Windy'],
+        fogAtmosphere: ['Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Running shoes', 'Classic sneakers', 'Training sneakers'],
+        clothingStyles: ['Athletic / sport', 'Casual streetwear'],
+        topTypes: ['Track jacket', 'T-shirt', 'Hooded track jacket'],
+        bottomTypes: ['Shorts', 'Joggers', 'Track pants'],
+        headAccessories: ['No headwear', 'Baseball cap', 'Headband'],
+        accessories: ['Smartwatch', 'Sunglasses'],
+        handProps: ['Nothing'],
+        poses: ['Riding bike pose', 'Stepping forward', 'Standing relaxed'],
+        allowCar: false
+      },
+      'Fishing by the lake': {
+        scenes: ['Lake edge', 'Dock', 'Calm lake'],
+        weather: ['Sunrise', 'Cloudy', 'Overcast', 'Clear'],
+        fogAtmosphere: ['Light fog', 'Ground fog', 'Atmospheric glow'],
+        shoeStyles: ['Water shoes', 'Hiking boots', 'Boots', 'Trail runners'],
+        clothingStyles: ['Casual streetwear', 'Western modern', 'Elevated basics'],
+        topTypes: ['Flannel shirt', 'Utility jacket', 'Hoodie', 'Thermal shirt'],
+        bottomTypes: ['Cargo pants', 'Jeans', 'Drawstring pants'],
+        headAccessories: ['Fishing hat', 'Baseball cap', 'No headwear'],
+        accessories: ['Backpack', 'Watch'],
+        handProps: ['Fishing rod', 'Tackle box'],
+        poses: ['Casting line', 'Seated by dock', 'Standing with rod'],
+        allowCar: false
+      },
+      'Camping': {
+        scenes: ['Campsite', 'Forest trail', 'Snowy cabin exterior'],
+        weather: ['Cloudy', 'Overcast', 'Clear', 'Night'],
+        fogAtmosphere: ['Light fog', 'Ground fog', 'Smoky haze'],
+        shoeStyles: ['Hiking boots', 'Winter boots', 'Boots'],
+        clothingStyles: ['Casual streetwear', 'Western modern', 'Lounge / relaxed'],
+        topTypes: ['Hoodie', 'Flannel shirt', 'Thermal shirt', 'Winter coat'],
+        bottomTypes: ['Cargo pants', 'Joggers', 'Drawstring pants'],
+        headAccessories: ['Beanie', 'No headwear', 'Baseball cap'],
+        accessories: ['Backpack', 'Scarf'],
+        handProps: ['Lantern', 'Hot drink', 'Nothing'],
+        poses: ['Sitting by fire', 'Standing near tent', 'Standing relaxed'],
+        allowCar: false
+      },
+      'Horseback riding': {
+        scenes: ['Ranch trail', 'Open field', 'Desert road'],
+        weather: ['Sunny', 'Golden hour', 'Windy', 'Cloudy'],
+        fogAtmosphere: ['Atmospheric glow', 'Dusty air', 'Light fog'],
+        shoeStyles: ['Cowboy boots', 'Boots', 'Chelsea boots'],
+        clothingStyles: ['Western modern', 'Bold statement fit'],
+        topTypes: ['Button-up shirt', 'Utility jacket', 'Turtleneck'],
+        bottomTypes: ['Riding pants', 'Jeans', 'Cargo pants'],
+        headAccessories: ['Cowboy hat', 'No headwear'],
+        accessories: ['Gloves', 'Watch'],
+        handProps: ['Nothing'],
+        poses: ['Mounted riding pose', 'Standing beside horse', 'Confident stance'],
+        allowCar: false
+      },
+      'On a yacht': {
+        scenes: ['Yacht deck', 'Marina water', 'Beach shoreline'],
+        weather: ['Sunny', 'Clear', 'Golden hour', 'Windy'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Deck shoes', 'Loafers', 'Sandals'],
+        clothingStyles: ['Vacation style', 'Luxury / designer', 'Soft luxury'],
+        topTypes: ['Open shirt', 'Polo shirt', 'Satiny shirt', 'T-shirt'],
+        bottomTypes: ['Drawstring pants', 'Shorts', 'Loose-fit trousers'],
+        headAccessories: ['No headwear', 'Sun hat', 'Baseball cap'],
+        accessories: ['Sunglasses', 'Luxury watch', 'Pendant necklace'],
+        handProps: ['Drink cup', 'Phone'],
+        poses: ['Leaning on rail', 'Standing relaxed', 'Walking pose'],
+        allowCar: false
+      },
+      'At a carnival': {
+        scenes: ['Carnival midway', 'Festival grounds', 'Beach boardwalk'],
+        weather: ['Sunset', 'Night', 'Clear', 'Golden hour'],
+        fogAtmosphere: ['Atmospheric glow', 'Light fog', 'Cinematic haze'],
+        shoeStyles: ['Classic sneakers', 'Boots', 'High-top sneakers'],
+        clothingStyles: ['Casual streetwear', 'Bold statement fit', 'Retro / throwback'],
+        topTypes: ['Graphic tee', 'Hoodie', 'Bomber jacket', 'T-shirt'],
+        bottomTypes: ['Jeans', 'Joggers', 'Shorts'],
+        headAccessories: ['No headwear', 'Baseball cap', 'Beanie'],
+        accessories: ['Crossbody bag', 'Sunglasses', 'Watch'],
+        handProps: ['Drink cup', 'Phone'],
+        poses: ['Walking midway', 'Standing relaxed', 'Casual walk'],
+        allowCar: false
+      },
+      'At a festival': {
+        scenes: ['Festival grounds', 'Concert stage', 'Beach boardwalk'],
+        weather: ['Sunset', 'Night', 'Clear', 'Golden hour'],
+        fogAtmosphere: ['Cinematic haze', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Boots', 'Classic sneakers', 'High-top sneakers'],
+        clothingStyles: ['Festival fashion', 'Casual streetwear', 'Bold statement fit'],
+        topTypes: ['Graphic tee', 'Mesh top', 'Open shirt', 'Hoodie'],
+        bottomTypes: ['Shorts', 'Cargo pants', 'Jeans'],
+        headAccessories: ['No headwear', 'Bandana', 'Baseball cap'],
+        accessories: ['Sunglasses', 'Crossbody bag', 'Statement necklace'],
+        handProps: ['Drink cup', 'Phone'],
+        poses: ['Dancing pose', 'Standing relaxed', 'Walking pose'],
+        allowCar: false
+      },
+      'Road trip stop': {
+        scenes: ['Scenic overlook', 'Desert road', 'Parking garage', 'City street'],
+        weather: ['Clear', 'Sunny', 'Golden hour', 'Cloudy'],
+        fogAtmosphere: ['Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Boots', 'Classic sneakers', 'Slip-on sneakers', 'Running shoes'],
+        clothingStyles: ['Casual streetwear', 'Elevated basics', 'Western modern'],
+        topTypes: ['Hoodie', 'T-shirt', 'Open shirt', 'Utility jacket'],
+        bottomTypes: ['Jeans', 'Cargo pants', 'Joggers', 'Chinos'],
+        headAccessories: ['No headwear', 'Baseball cap', 'Beanie'],
+        accessories: ['Backpack', 'Sunglasses', 'Watch'],
+        handProps: ['Coffee cup', 'Phone', 'Car keys'],
+        poses: ['Standing relaxed', 'Casual walk', 'Confident stance'],
+        allowCar: true,
+        carTypes: ['Convertible', 'Executive sedan', 'Luxury SUV', 'Off-road SUV', 'Performance sedan', 'Pickup truck', 'Roadster', 'Sports coupe'],
+        carPoses: ['Standing beside the car', 'Walking away from car', 'Hands in pockets by car', 'Looking over shoulder near car', 'Leaning against the car'],
+        carColors: ['Black', 'Blue', 'Pearl white', 'Silver', 'Midnight blue', 'Gunmetal']
+      },
+      'At the boardwalk': {
+        scenes: ['Beach boardwalk', 'Beach shoreline', 'Festival grounds'],
+        weather: ['Sunny', 'Golden hour', 'Clear', 'Partly cloudy'],
+        fogAtmosphere: ['Ocean mist', 'Atmospheric glow', 'Light fog'],
+        shoeStyles: ['Classic sneakers', 'Sandals', 'Slip-on sneakers'],
+        clothingStyles: ['Vacation style', 'Casual streetwear', 'Y2K inspired'],
+        topTypes: ['Graphic tee', 'Open shirt', 'Tank top', 'Polo shirt'],
+        bottomTypes: ['Shorts', 'Jean shorts', 'Drawstring pants'],
+        headAccessories: ['No headwear', 'Baseball cap', 'Sun hat'],
+        accessories: ['Sunglasses', 'Crossbody bag', 'Pendant necklace'],
+        handProps: ['Drink cup', 'Phone', 'Nothing'],
+        poses: ['Walking pose', 'Casual walk', 'Standing relaxed'],
+        allowCar: false
+      },
+      'By a mountain cabin': {
+        scenes: ['Snowy cabin exterior', 'Mountain resort', 'Scenic overlook'],
+        weather: ['Snowy', 'Overcast', 'Cloudy'],
+        fogAtmosphere: ['Mountain mist', 'Frost haze', 'Light fog'],
+        shoeStyles: ['Winter boots', 'Hiking boots', 'Boots'],
+        clothingStyles: ['Casual streetwear', 'Western modern', 'Soft luxury'],
+        topTypes: ['Winter coat', 'Knit sweater', 'Thermal top', 'Hoodie'],
+        bottomTypes: ['Warm pants', 'Joggers', 'Cargo pants'],
+        headAccessories: ['Beanie', 'No headwear', 'Ear warmer'],
+        accessories: ['Gloves', 'Scarf'],
+        handProps: ['Hot drink', 'Lantern', 'Nothing'],
+        poses: ['Standing relaxed', 'Casual walk', 'Confident stance'],
+        allowCar: false
+      }
+    };
+
+    function applyActivityEnvironmentOverrides(nextSelections) {
+      const activity = nextSelections.activityLifestyle;
+      if (!activity || activity === 'None') return;
+
+      const config = activityEnvironmentMap[activity];
+      if (!config) return;
+
+      alignSingleSelection(nextSelections, 'scene', config.scenes || []);
+      alignSingleSelection(nextSelections, 'weather', config.weather || []);
+      alignSingleSelection(nextSelections, 'fogAtmosphere', config.fogAtmosphere || []);
+      alignSingleSelection(nextSelections, 'clothingStyle', config.clothingStyles || []);
+      alignSingleSelection(nextSelections, 'topType', config.topTypes || []);
+      alignSingleSelection(nextSelections, 'bottomType', config.bottomTypes || []);
+      alignSingleSelection(nextSelections, 'shoeStyle', config.shoeStyles || []);
+      alignSingleSelection(nextSelections, 'headAccessory', config.headAccessories || []);
+      alignSingleSelection(nextSelections, 'handProp', config.handProps || []);
+      alignSingleSelection(nextSelections, 'pose', config.poses || []);
+      alignMultiSelection(nextSelections, 'accessories', config.accessories || []);
+
+      if (config.allowCar) {
+        alignSingleSelection(nextSelections, 'carType', config.carTypes || [], [], 'No car');
+        if (nextSelections.carType && nextSelections.carType !== 'No car') {
+          alignSingleSelection(nextSelections, 'carPose', config.carPoses || [], [], 'No car pose');
+          alignSingleSelection(nextSelections, 'carColor', config.carColors || [], ['Match outfit'], null);
+        } else {
+          forceNoCar(nextSelections);
+        }
+      } else {
+        forceNoCar(nextSelections);
+      }
+    }
+
+    function syncSelectionsWithActivity() {
+      const nextSelections = { ...selections };
+      if (Array.isArray(selections.accessories)) {
+        nextSelections.accessories = [...selections.accessories];
+      }
+      applyActivityEnvironmentOverrides(nextSelections);
+      selections = nextSelections;
+    }
+
+    const randomThemes = [
+      {
+        name: 'executive',
+        weight: 1,
+        carChance: 0.35,
+        prefs: {
+          characterStyle: ['Photorealistic', 'Luxury Editorial', 'Cinematic Realism'],
+          clothingStyle: ['Executive casual', 'Office casual', 'Business casual', 'Luxury / designer', 'Smart casual'],
+          topType: ['Blazer', 'Button-up shirt', 'Turtleneck', 'Polo shirt', 'Tailored coat'],
+          topColor: ['Black', 'White', 'Cream', 'Gray', 'Navy', 'Burgundy'],
+          bottomType: ['Suit trousers', 'Pleated trousers', 'Slacks', 'Trousers', 'Chinos'],
+          bottomColor: ['Black', 'Charcoal', 'Gray', 'Navy', 'Tan'],
+          shoeStyle: ['Luxury dress shoes', 'Dress shoes', 'Designer loafers', 'Loafers'],
+          shoeColor: ['Black', 'Brown', 'Ivory'],
+          handProp: ['Briefcase', 'Laptop', 'Phone', 'Nothing'],
+          scene: ['Modern office', 'Office', 'Hotel lobby', 'Luxury penthouse'],
+          pose: ['Power pose', 'Standing relaxed', 'Confident stance', 'Holding prop'],
+          accessories: ['Luxury watch', 'Watch', 'Cufflinks', 'Glasses', 'Messenger bag'],
+          carType: ['Executive sedan', 'Luxury sedan', 'Luxury coupe'],
+          carColor: ['Black', 'Silver', 'White', 'Champagne'],
+          carPose: ['Standing beside the car', 'Door open pose', 'Key-in-hand pose']
+        }
+      },
+      {
+        name: 'streetwear',
+        weight: 2,
+        carChance: 0.5,
+        prefs: {
+          characterStyle: ['Hyper-realistic', 'Cinematic Realism', 'Photorealistic'],
+          clothingStyle: ['Urban streetwear', 'Dark streetwear', 'Street luxe', 'Casual streetwear', 'Bold statement fit'],
+          topType: ['Graphic tee', 'Hoodie', 'Hooded track jacket', 'Leather jacket', 'Bomber jacket'],
+          topColor: ['Black', 'Gray', 'Royal blue', 'Red', 'Brown'],
+          bottomType: ['Cargo pants', 'Joggers', 'Stacked jeans', 'Baggy jeans', 'Slim joggers'],
+          bottomColor: ['Black', 'Dark wash', 'Gray', 'Olive'],
+          shoeStyle: ['High-top sneakers', 'Designer sneakers', 'Chunky sneakers', 'Classic sneakers'],
+          shoeColor: ['Black', 'White', 'Black and white', 'Red'],
+          handProp: ['Phone', 'Camera', 'Nothing', 'Portable speaker'],
+          scene: ['City street', 'City alley', 'Japanese street', 'Parking garage', 'Rooftop'],
+          pose: ['Hands in pockets', 'Confident stance', 'Casual walk', 'Leaning casually'],
+          accessories: ['Chain', 'Rings', 'Earrings', 'Sunglasses', 'Crossbody bag'],
+          carType: ['Japanese tuner car', 'JDM tuner car', 'Custom show car', 'Sports coupe'],
+          carColor: ['Black', 'Blue', 'Red', 'Gunmetal', 'White'],
+          carPose: ['Arms crossed in front of car', 'Hands in pockets by car', 'Leaning against the car', 'Standing beside the car']
+        }
+      },
+      {
+        name: 'athletic',
+        weight: 1,
+        carChance: 0.3,
+        prefs: {
+          characterStyle: ['Hyper-realistic', 'Cinematic Realism', 'Realistic'],
+          clothingStyle: ['Athletic / sport', 'Sporty luxe'],
+          topType: ['Compression tee', 'Hooded track jacket', 'Track jacket', 'Tank top'],
+          topColor: ['Black', 'Gray', 'Royal blue', 'White'],
+          bottomType: ['Training shorts', 'Slim joggers', 'Track pants', 'Athletic shorts'],
+          bottomColor: ['Black', 'Gray', 'Navy'],
+          shoeStyle: ['Training sneakers', 'Running shoes', 'Basketball sneakers'],
+          shoeColor: ['Black', 'White', 'Royal blue', 'Infrared glow'],
+          handProp: ['Water bottle', 'Protein shaker', 'Gym towel', 'Nothing'],
+          scene: ['Gym entrance', 'Street court', 'Basketball court', 'City street'],
+          pose: ['Confident stance', 'Running pose', 'Standing relaxed', 'Power pose'],
+          accessories: ['Gym bag', 'Smartwatch', 'Headphones'],
+          carType: ['Japanese tuner car', 'Performance sedan'],
+          carColor: ['Blue', 'Black', 'White'],
+          carPose: ['One foot on bumper', 'Standing beside the car', 'Arms crossed in front of car']
+        }
+      },
+      {
+        name: 'luxury',
+        weight: 1,
+        carChance: 0.4,
+        prefs: {
+          characterStyle: ['Luxury Editorial', 'High Fashion Poster', 'Dreamlike Editorial'],
+          clothingStyle: ['Luxury / designer', 'Soft luxury', 'Monochrome luxe', 'High fashion'],
+          topType: ['Satiny shirt', 'Blazer', 'Tailored coat', 'Open shirt'],
+          topColor: ['Cream', 'Black', 'Wine', 'Burgundy', 'Ivory'],
+          bottomType: ['Pleated trousers', 'Suit trousers', 'Loose-fit trousers'],
+          bottomColor: ['Black', 'Tan', 'Cream', 'Brown'],
+          shoeStyle: ['Designer loafers', 'Luxury dress shoes', 'Designer sneakers'],
+          shoeColor: ['Black', 'Ivory', 'Gold accent', 'Brown'],
+          handProp: ['Nothing', 'Drink cup', 'Phone'],
+          scene: ['Luxury penthouse', 'Hotel lobby', 'Marble hallway', 'Rooftop'],
+          pose: ['Standing relaxed', 'Power pose', 'Walking pose'],
+          accessories: ['Luxury watch', 'Statement necklace', 'Pendant necklace', 'Sunglasses', 'Rings'],
+          carType: ['Luxury coupe', 'Luxury sedan', 'Convertible'],
+          carColor: ['Black', 'Pearl white', 'Champagne', 'Rose gold'],
+          carPose: ['Standing beside the car', 'Door open pose', 'Looking over shoulder near car']
+        }
+      },
+      {
+        name: 'creator',
+        weight: 1,
+        carChance: 0.2,
+        prefs: {
+          characterStyle: ['Photorealistic', 'Cinematic Realism', 'Dreamlike Editorial'],
+          clothingStyle: ['Content creator fit', 'Creative / artsy', 'Elevated basics'],
+          topType: ['Graphic tee', 'Open shirt', 'Cardigan', 'Long sleeve tee'],
+          topColor: ['Black', 'Cream', 'Brown', 'Gray'],
+          bottomType: ['Cargo pants', 'Loose-fit trousers', 'Chinos', 'Jeans'],
+          bottomColor: ['Olive', 'Tan', 'Black', 'Light wash'],
+          shoeStyle: ['Designer sneakers', 'Classic sneakers', 'Loafers'],
+          shoeColor: ['White', 'Brown', 'Black'],
+          handProp: ['Camera', 'Laptop', 'Tripod', 'Phone'],
+          scene: ['Content studio', 'Podcast room', 'Art studio', 'Coffee shop'],
+          pose: ['Holding prop', 'Standing relaxed', 'Thinking pose', 'Casual walk'],
+          accessories: ['Backpack', 'Messenger bag', 'Watch', 'Glasses', 'Pendant necklace']
+        }
+      },
+      {
+        name: 'performance',
+        weight: 1,
+        carChance: 0,
+        prefs: {
+          characterStyle: ['Fantasy Art', 'High Fashion Poster', 'Glossy 3D', 'Luxury Editorial'],
+          clothingStyle: ['Bold statement fit', 'High fashion', 'Clubwear'],
+          topType: ['Mesh top', 'Turtleneck', 'Blazer', 'Graphic tee'],
+          topColor: ['Black', 'Red', 'Purple', 'Gold', 'Custom color'],
+          bottomType: ['Dress pants', 'Slim trousers', 'Leather pants', 'Drawstring pants'],
+          bottomColor: ['Black', 'Mocha', 'Burgundy'],
+          shoeStyle: ['Boots', 'Designer sneakers', 'Slip-on sneakers', 'Dress shoes'],
+          shoeColor: ['Black', 'Amber glow', 'Gold accent', 'White'],
+          handProp: ['Microphone', 'Phone', 'Nothing'],
+          scene: ['Concert stage', 'Music studio', 'Fashion runway'],
+          pose: ['Walking pose', 'Hero stance', 'Power pose', 'Standing relaxed'],
+          accessories: ['Pendant necklace', 'Sunglasses', 'Rings', 'Statement necklace', 'Luxury watch'],
+          headAccessory: ['No headwear']
+        }
+      },
+      {
+        name: 'beach',
+        weight: 1,
+        carChance: 0.45,
+        prefs: {
+          characterStyle: ['Illustrated', 'Cinematic Realism', 'Photorealistic'],
+          clothingStyle: ['Vacation style', 'Y2K inspired', 'Casual streetwear'],
+          topType: ['Tank top', 'Open shirt', 'Graphic tee', 'Polo shirt'],
+          topColor: ['Blue', 'Cream', 'White', 'Custom color'],
+          bottomType: ['Jean shorts', 'Shorts', 'Drawstring pants', 'Athletic shorts'],
+          bottomColor: ['Light wash', 'Tan', 'Mocha', 'White'],
+          shoeStyle: ['Classic sneakers', 'Sandals', 'Slip-on sneakers'],
+          shoeColor: ['White', 'Tan', 'Amber glow'],
+          handProp: ['Key fob', 'Phone', 'Drink cup'],
+          scene: ['Beach boardwalk', 'Poolside villa', 'Rooftop'],
+          pose: ['Balanced stance', 'Casual walk', 'Standing relaxed'],
+          accessories: ['Messenger bag', 'Sunglasses', 'Pendant necklace'],
+          carType: ['Drift car', 'Convertible', 'Japanese tuner car'],
+          carColor: ['Teal', 'Sky blue', 'White', 'Orange'],
+          carPose: ['Hands in pockets by car', 'Standing beside the car', 'One foot on bumper']
+        }
+      },
+      {
+        name: 'retro',
+        weight: 1,
+        carChance: 0.35,
+        prefs: {
+          characterStyle: ['Retro Illustration', 'Analog Fashion Photo', 'Illustrated'],
+          clothingStyle: ['Retro / throwback', 'Vintage cool', 'Y2K inspired'],
+          topType: ['Polo shirt', 'Graphic tee', 'Cardigan', 'Baseball jersey'],
+          topColor: ['Mustard', 'Brown', 'Blue', 'Cream'],
+          bottomType: ['Jeans', 'Jean shorts', 'Chinos'],
+          bottomColor: ['Light wash', 'Blue', 'Khaki'],
+          shoeStyle: ['Classic sneakers', 'Low-top sneakers', 'Loafers'],
+          shoeColor: ['White', 'Brown', 'White and gum sole'],
+          handProp: ['Vinyl record', 'Polaroid camera', 'Phone'],
+          scene: ['Music studio', 'Art studio', 'Coffee shop'],
+          pose: ['Chill pose', 'Standing relaxed', 'Casual walk'],
+          accessories: ['Watch', 'Pendant necklace', 'Glasses'],
+          carType: ['Classic car', 'Vintage sedan', 'Retro coupe'],
+          carColor: ['Red', 'Cream', 'Blue', 'Black'],
+          carPose: ['Leaning against the car', 'Standing beside the car']
+        }
+      },
+      {
+        name: 'futuristic',
+        weight: 1,
+        carChance: 0.45,
+        prefs: {
+          characterStyle: ['Sci-fi Render', 'Glossy 3D', 'Surreal Commercial'],
+          clothingStyle: ['Futuristic streetwear', 'Techwear'],
+          topType: ['Tech jacket', 'Utility jacket', 'Track jacket'],
+          topColor: ['Silver', 'Black', 'Blue'],
+          bottomType: ['Techwear pants', 'Cargo pants', 'Track pants'],
+          bottomColor: ['Black', 'Silver', 'Gray'],
+          shoeStyle: ['Cyber street sneakers', 'Futuristic high-top sneakers', 'LED light-up sneakers'],
+          shoeColor: ['Electric blue glow', 'Neon glow', 'Chrome shine'],
+          handProp: ['Drone remote', 'Phone', 'Nothing'],
+          scene: ['Neon tunnel', 'Japanese street', 'Parking garage'],
+          pose: ['Hero stance', 'Confident stance', 'Walking pose'],
+          accessories: ['Gloves', 'Sunglasses', 'Backpack'],
+          carType: ['Chrome concept car', 'Futuristic sports car', 'Electric car'],
+          carColor: ['Metallic chrome', 'Electric blue', 'Black'],
+          carPose: ['Standing beside the car', 'Door open pose', 'Looking over shoulder near car']
+        }
+      },
+      {
+        name: 'western',
+        weight: 1,
+        carChance: 0.2,
+        prefs: {
+          characterStyle: ['Fantasy Art', 'Photorealistic', 'Cinematic Realism'],
+          clothingStyle: ['Western modern'],
+          topType: ['Turtleneck', 'Button-up shirt', 'Utility jacket'],
+          topColor: ['Brown', 'Cream', 'Custom color', 'Black'],
+          bottomType: ['Drawstring pants', 'Chinos', 'Jeans'],
+          bottomColor: ['Mocha', 'Brown', 'Tan'],
+          shoeStyle: ['Cowboy boots', 'Chelsea boots', 'Boots'],
+          shoeColor: ['Brown', 'Tan', 'Black'],
+          handProp: ['Briefcase', 'Phone', 'Nothing'],
+          scene: ['Desert road', 'Rooftop', 'Concert stage'],
+          pose: ['Standing relaxed', 'Confident stance', 'Crouched pose'],
+          accessories: ['Dog tag necklace', 'Pendant necklace', 'Rings'],
+          headAccessory: ['No headwear']
+        }
+      }
+    ];
+
+    function pickRandom(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function getRandomOption(options, preferred = [], blocked = []) {
+      const filtered = (options || []).filter(option => option !== 'None' && !blocked.includes(option));
+      if (!filtered.length) return null;
+      const preferredFiltered = filtered.filter(option => preferred.includes(option));
+      if (preferredFiltered.length && Math.random() < 0.82) {
+        return pickRandom(preferredFiltered);
+      }
+      return pickRandom(filtered);
+    }
+
+    function getAccessoryGroup(option) {
+      const match = Object.entries(randomAccessoryGroups).find(([, values]) => values.includes(option));
+      return match ? match[0] : 'misc';
+    }
+
+    function getRandomMultiSelect(options, preferred = []) {
+      const filtered = (options || []).filter(option => option !== 'None');
+      if (!filtered.length) return [];
+
+      const preferredPool = filtered.filter(option => preferred.includes(option));
+      const pool = [...new Set([...preferredPool, ...filtered])];
+      const maxCount = Math.min(3, filtered.length);
+      const desiredCount = Math.random() < 0.4 ? 1 : Math.random() < 0.8 ? 2 : maxCount;
+      const picked = [];
+      const usedGroups = new Set();
+      const workingPool = [...pool];
+
+      while (workingPool.length && picked.length < desiredCount) {
+        const preferredAvailable = preferredPool.filter(item => workingPool.includes(item));
+        const option = preferredAvailable.length && Math.random() < 0.75
+          ? pickRandom(preferredAvailable)
+          : pickRandom(workingPool);
+
+        const group = getAccessoryGroup(option);
+        const groupLimitReached = ['neck', 'wrist', 'hands', 'face', 'bag', 'ears', 'formal'].includes(group) && usedGroups.has(group);
+
+        workingPool.splice(workingPool.indexOf(option), 1);
+        if (groupLimitReached) continue;
+
+        picked.push(option);
+        usedGroups.add(group);
+      }
+
+      return picked;
+    }
+
+    function setRandomValue(nextSelections, key, value) {
+      if (isKeyLocked(key)) return;
+      if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) {
+        delete nextSelections[key];
+        return;
+      }
+      nextSelections[key] = Array.isArray(value) ? [...value] : value;
+    }
+
+
+    function getAllowedOptionsForKey(key, values = []) {
+      const options = randomSectionOptionsByKey[key] || [];
+      return [...new Set((values || []).filter(value => options.includes(value)))];
+    }
+
+    function alignSingleSelection(nextSelections, key, preferred = [], blocked = [], fallback = 'None') {
+      const allowed = getAllowedOptionsForKey(key, preferred).filter(value => !blocked.includes(value));
+      const current = nextSelections[key];
+      if (current && current !== 'None' && allowed.includes(current) && !blocked.includes(current)) return;
+
+      if (!allowed.length) {
+        if (fallback === null || fallback === undefined) {
+          if (!isKeyLocked(key)) delete nextSelections[key];
+          return;
+        }
+        setRandomValue(nextSelections, key, fallback);
+        return;
+      }
+
+      const chosen = getRandomOption(randomSectionOptionsByKey[key], allowed, blocked);
+      if (chosen) {
+        setRandomValue(nextSelections, key, chosen);
+      } else if (fallback === null || fallback === undefined) {
+        if (!isKeyLocked(key)) delete nextSelections[key];
+      } else {
+        setRandomValue(nextSelections, key, fallback);
+      }
+    }
+
+    function alignMultiSelection(nextSelections, key, preferred = [], fallback = null) {
+      const allowed = getAllowedOptionsForKey(key, preferred).filter(value => value !== 'None');
+      const current = Array.isArray(nextSelections[key]) ? nextSelections[key].filter(value => value !== 'None' && allowed.includes(value)) : [];
+
+      if (current.length) {
+        setRandomValue(nextSelections, key, current.slice(0, 3));
+        return;
+      }
+
+      if (!allowed.length) {
+        if (fallback === null || fallback === undefined) {
+          if (!isKeyLocked(key)) delete nextSelections[key];
+          return;
+        }
+        setRandomValue(nextSelections, key, fallback);
+        return;
+      }
+
+      setRandomValue(nextSelections, key, getRandomMultiSelect(randomSectionOptionsByKey[key], allowed));
+    }
+
+    function forceNoCar(nextSelections) {
+      setRandomValue(nextSelections, 'carType', 'No car');
+      setRandomValue(nextSelections, 'carPose', 'No car pose');
+      if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+    }
+
+    function themeMatchesAnchor(theme, key, value) {
+      if (!theme.prefs[key]) return 0;
+      return theme.prefs[key].includes(value) ? 3 : -1;
+    }
+
+    function chooseRandomTheme() {
+      const anchors = Object.entries(selections).filter(([key]) => isKeyLocked(key));
+      const scoredThemes = randomThemes.map(theme => {
+        const score = anchors.reduce((total, [key, value]) => {
+          if (Array.isArray(value)) {
+            return total + value.reduce((sum, item) => sum + themeMatchesAnchor(theme, key, item), 0);
+          }
+          return total + themeMatchesAnchor(theme, key, value);
+        }, theme.weight || 1);
+        return { theme, score };
+      });
+
+      const bestScore = Math.max(...scoredThemes.map(item => item.score));
+      const candidateThemes = scoredThemes
+        .filter(item => item.score >= bestScore - 1)
+        .map(item => item.theme);
+
+      return pickRandom(candidateThemes.length ? candidateThemes : randomThemes);
+    }
+
+    function getActivityPreferredOptions(scene, clothingStyle) {
+      if (['Beach boardwalk', 'Poolside villa'].includes(scene)) {
+        return ['Walking on the beach', 'Sitting by the ocean', 'Jet skiing', 'Surfing', 'Paddleboarding', 'Parasailing', 'On a yacht', 'At the boardwalk'];
+      }
+      if (['Garden patio'].includes(scene)) {
+        return ['Walking a dog at the park', 'Picnic at the park', 'Jogging at the park'];
+      }
+      if (['Desert road', 'Rooftop', 'Downtown rooftop', 'High-rise balcony'].includes(scene)) {
+        return ['Road trip stop', 'At a festival'];
+      }
+      if (['Basketball court', 'Street court'].includes(scene)) {
+        return ['Jogging at the park', 'Riding a bike', 'Roller skating'];
+      }
+      if (['City street', 'Japanese street', 'Underground station'].includes(scene)) {
+        return ['Riding a bike', 'At a festival', 'At a carnival'];
+      }
+      if (['Concert stage', 'Music studio', 'Fashion runway', 'Modern office', 'Office', 'Hotel lobby', 'Luxury penthouse', 'Art studio', 'Coffee shop', 'Podcast room', 'Content studio', 'Airport lounge'].includes(scene)) {
+        return ['None'];
+      }
+      if (clothingStyle === 'Athletic / sport') {
+        return ['Jogging at the park', 'Riding a bike', 'Hiking trail'];
+      }
+      if (clothingStyle === 'Western modern') {
+        return ['Horseback riding', 'Road trip stop', 'By a mountain cabin'];
+      }
+      return ['None', 'Walking on the beach', 'Walking a dog at the park', 'Picnic at the park', 'Road trip stop', 'At a carnival'];
+    }
+
+    function getWeatherPreferredOptions(scene, activity) {
+      if (['Jet skiing', 'Surfing', 'Paddleboarding', 'Parasailing', 'Walking on the beach', 'Sitting by the ocean', 'On a yacht', 'At the boardwalk'].includes(activity)) {
+        return ['Sunny', 'Clear', 'Golden hour', 'Tropical heat', 'Windy'];
+      }
+      if (['Skiing', 'Snowboarding', 'By a mountain cabin'].includes(activity)) {
+        return ['Snowy', 'Cloudy', 'Overcast', 'Crisp autumn air'];
+      }
+      if (['Bungee jumping', 'Skydiving', 'Ziplining', 'Hiking trail', 'Camping', 'Horseback riding'].includes(activity)) {
+        return ['Clear', 'Sunny', 'Partly cloudy', 'Windy', 'Sunset'];
+      }
+      if (['Walking a dog at the park', 'Jogging at the park', 'Picnic at the park', 'Riding a bike', 'Fishing by the lake'].includes(activity)) {
+        return ['Clear', 'Sunny', 'Partly cloudy', 'Golden hour', 'Crisp autumn air'];
+      }
+      if (['At a carnival', 'At a festival'].includes(activity)) {
+        return ['Sunset', 'Night', 'Clear', 'Partly cloudy'];
+      }
+      if (['Concert stage', 'Music studio', 'Fashion runway', 'Black void', 'Solid color', 'Minimal gradient', 'Neon tunnel'].includes(scene)) {
+        return ['Night'];
+      }
+      return ['Clear', 'Sunny', 'Partly cloudy', 'Cloudy', 'Golden hour', 'Night'];
+    }
+
+    function getFogPreferredOptions(scene, activity, weather) {
+      if (weather === 'Rainy' || weather === 'Drizzle') {
+        return ['Rain mist', 'Cinematic haze', 'Light fog'];
+      }
+      if (weather === 'Snowy') {
+        return ['Frost haze', 'Mountain mist', 'Light fog'];
+      }
+      if (['Concert stage', 'Music studio', 'Fashion runway', 'Neon tunnel'].includes(scene)) {
+        return ['Cinematic haze', 'Smoky haze', 'Neon fog', 'Atmospheric glow'];
+      }
+      if (!activityEnvironmentMap[activity] && waterActivities.includes(activity)) {
+        return ['Ocean mist', 'Light fog', 'Atmospheric glow'];
+      }
+      if (extremeActivities.includes(activity) || activity === 'By a mountain cabin') {
+        return ['Mountain mist', 'Light fog', 'Ground fog'];
+      }
+      if (!activityEnvironmentMap[activity] && casualOutdoorActivities.includes(activity)) {
+        return ['Light fog', 'Ground fog', 'Atmospheric glow'];
+      }
+      return ['None', 'Light fog', 'Cinematic haze', 'Atmospheric glow'];
+    }
+
+    function applyEnvironmentalSelections(nextSelections) {
+      const activityPreferred = getActivityPreferredOptions(nextSelections.scene, nextSelections.clothingStyle);
+      const activityValue = activityPreferred.includes('None') && Math.random() < 0.45
+        ? 'None'
+        : getRandomOption(randomSectionOptionsByKey.activityLifestyle, activityPreferred, indoorActivitySafeScenes.includes(nextSelections.scene) ? waterActivities.concat(extremeActivities).concat(casualOutdoorActivities).concat(leisureActivities) : []);
+      setRandomValue(nextSelections, 'activityLifestyle', activityValue || 'None');
+
+      const activity = nextSelections.activityLifestyle;
+      const weatherPreferred = getWeatherPreferredOptions(nextSelections.scene, activity);
+      setRandomValue(nextSelections, 'weather', getRandomOption(randomSectionOptionsByKey.weather, weatherPreferred));
+
+      const fogPreferred = getFogPreferredOptions(nextSelections.scene, activity, nextSelections.weather);
+      const fogValue = Math.random() < 0.3 ? 'None' : getRandomOption(randomSectionOptionsByKey.fogAtmosphere, fogPreferred);
+      setRandomValue(nextSelections, 'fogAtmosphere', fogValue || 'None');
+    }
+
+    function applyColorHarmony(nextSelections, theme) {
+      const prefs = theme.prefs;
+      setRandomValue(nextSelections, 'topColor', getRandomOption(randomSectionOptionsByKey.topColor, prefs.topColor || []));
+
+      const bottomPreferred = (prefs.bottomColor || []).slice();
+      if (nextSelections.topColor === 'Black' || nextSelections.topColor === 'White') {
+        bottomPreferred.unshift('Black', 'Gray', 'Tan');
+      }
+      if (nextSelections.topColor === 'Custom color') {
+        bottomPreferred.unshift('Black', 'Mocha', 'Tan');
+      }
+      setRandomValue(nextSelections, 'bottomColor', getRandomOption(randomSectionOptionsByKey.bottomColor, bottomPreferred));
+
+      const shoePreferred = (prefs.shoeColor || []).slice();
+      if (nextSelections.topColor && !shoePreferred.includes(nextSelections.topColor) && Math.random() < 0.55) {
+        shoePreferred.unshift(nextSelections.topColor);
+      }
+      if (nextSelections.bottomColor && !shoePreferred.includes(nextSelections.bottomColor) && Math.random() < 0.35) {
+        shoePreferred.unshift(nextSelections.bottomColor);
+      }
+      setRandomValue(nextSelections, 'shoeColor', getRandomOption(randomSectionOptionsByKey.shoeColor, shoePreferred));
+    }
+
+    function applyCompatibilityRules(nextSelections, theme) {
+      const officeScenes = ['Modern office', 'Office', 'Hotel lobby', 'Luxury penthouse', 'Content studio', 'Podcast room', 'Art studio', 'Coffee shop'];
+      const stageScenes = ['Concert stage', 'Fashion runway', 'Music studio'];
+      const carScenes = ['Car showroom', 'Garage / showroom', 'Parking garage', 'City street', 'Japanese street', 'Desert road', 'Beach boardwalk', 'Rooftop', 'Downtown rooftop'];
+      const waterScenes = ['Beach boardwalk', 'Poolside villa'];
+      const outdoorScenes = ['Beach boardwalk', 'Basketball court', 'City street', 'Desert road', 'Downtown rooftop', 'Garden patio', 'Gym entrance', 'High-rise balcony', 'Japanese street', 'Parking garage', 'Poolside villa', 'Rooftop', 'Street court'];
+      const saferHeavyPoses = ['Standing relaxed', 'Confident stance', 'Power pose', 'Holding prop', 'Hands in pockets', 'Balanced stance'];
+      const formalPoses = ['Standing relaxed', 'Confident stance', 'Power pose', 'Walking pose', 'Holding prop', 'Leaning casually', 'Hero stance', 'Casual walk'];
+      const clubwearPoses = ['Standing relaxed', 'Walking pose', 'Power pose', 'Hero stance', 'Leaning casually', 'Casual walk'];
+      const royalPoses = ['Standing relaxed', 'Power pose', 'Walking pose', 'Hero stance', 'Confident stance'];
+      const performanceHandProps = ['Microphone', 'Phone', 'Nothing'];
+      const heavierBuilds = ['Heavy-set', 'Plus-size', 'Thick build', 'Wide frame', 'Barrel-chested'];
+      const formalOutfitActive = ['Blazer', 'Tailored coat', 'Turtleneck', 'Button-up shirt'].includes(nextSelections.topType)
+        || ['Dress pants', 'Suit trousers', 'Pleated trousers', 'Slim trousers', 'Slacks', 'Trousers'].includes(nextSelections.bottomType)
+        || ['Luxury dress shoes', 'Dress shoes', 'Designer loafers', 'Loafers'].includes(nextSelections.shoeStyle);
+      const hasRoyalHeadwear = false;
+
+      if (nextSelections.handProp === 'Briefcase') {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['Modern office', 'Office', 'Hotel lobby', 'Luxury penthouse']));
+        setRandomValue(nextSelections, 'clothingStyle', getRandomOption(randomSectionOptionsByKey.clothingStyle, ['Executive casual', 'Business casual', 'Office casual', 'Luxury / designer']));
+        setRandomValue(nextSelections, 'shoeStyle', getRandomOption(randomSectionOptionsByKey.shoeStyle, ['Luxury dress shoes', 'Dress shoes', 'Designer loafers', 'Loafers']));
+      }
+
+      if (nextSelections.handProp === 'Laptop') {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['Modern office', 'Office', 'Content studio', 'Coffee shop']));
+      }
+
+      if (nextSelections.handProp === 'Microphone') {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['Concert stage', 'Music studio', 'Podcast room']));
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+      }
+
+      if (nextSelections.handProp === 'Water bottle' || nextSelections.handProp === 'Protein shaker' || nextSelections.handProp === 'Gym towel') {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['Gym entrance', 'Basketball court', 'Street court']));
+      }
+
+      if (nextSelections.clothingStyle === 'Western modern') {
+        setRandomValue(nextSelections, 'shoeStyle', getRandomOption(randomSectionOptionsByKey.shoeStyle, ['Cowboy boots', 'Chelsea boots', 'Boots']));
+      }
+
+      if (nextSelections.clothingStyle === 'Clubwear') {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['Concert stage', 'Music studio', 'Fashion runway']));
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, clubwearPoses));
+        setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, performanceHandProps));
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+      }
+
+      if (hasRoyalHeadwear) {
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, royalPoses));
+        if (['Athletic / sport', 'Western modern'].includes(nextSelections.clothingStyle)) {
+          setRandomValue(nextSelections, 'clothingStyle', getRandomOption(randomSectionOptionsByKey.clothingStyle, ['Luxury / designer', 'High fashion', 'Clubwear', 'Bold statement fit']));
+        }
+        if (nextSelections.handProp === 'Briefcase' || nextSelections.handProp === 'Water bottle' || nextSelections.handProp === 'Protein shaker' || nextSelections.handProp === 'Gym towel') {
+          const crownPropPrefs = stageScenes.includes(nextSelections.scene) || nextSelections.clothingStyle === 'Clubwear'
+            ? ['Microphone', 'Phone', 'Nothing']
+            : ['Phone', 'Nothing'];
+          setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, crownPropPrefs));
+        }
+        const currentAccessories = Array.isArray(nextSelections.accessories) ? nextSelections.accessories.filter(item => !royalBlockedAccessories.includes(item)) : [];
+        if (!currentAccessories.length || currentAccessories.some(item => !royalAccessoryOptions.includes(item))) {
+          setRandomValue(nextSelections, 'accessories', getRandomMultiSelect(randomSectionOptionsByKey.accessories, royalAccessoryOptions));
+        } else {
+          setRandomValue(nextSelections, 'accessories', currentAccessories.slice(0, 3));
+        }
+      }
+
+      if (stageScenes.includes(nextSelections.scene) || officeScenes.includes(nextSelections.scene)) {
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+      } else {
+        const wantsCar = Math.random() < (theme.carChance || 0);
+        if (!wantsCar) {
+          setRandomValue(nextSelections, 'carType', 'No car');
+          setRandomValue(nextSelections, 'carPose', 'No car pose');
+          if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+        }
+      }
+
+      if (nextSelections.carType && nextSelections.carType !== 'No car') {
+        if (!carScenes.includes(nextSelections.scene) && !isKeyLocked('scene')) {
+          setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, theme.prefs.scene || carScenes, officeScenes.concat(stageScenes)));
+        }
+        setRandomValue(nextSelections, 'carPose', getRandomOption(randomSectionOptionsByKey.carPose, theme.prefs.carPose || [], ['No car pose']));
+        setRandomValue(nextSelections, 'carColor', getRandomOption(randomSectionOptionsByKey.carColor, theme.prefs.carColor || [], ['Match outfit']));
+      }
+
+      if (!nextSelections.carType || nextSelections.carType === 'No car') {
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+      }
+
+      if (heavierBuilds.includes(nextSelections.bodyType) && ['Crouched pose', 'Running pose', 'Jumping pose', 'Squatting pose', 'One knee up pose'].includes(nextSelections.pose)) {
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, saferHeavyPoses));
+      }
+
+      if (formalOutfitActive && ['Running pose', 'Crouched pose', 'Jumping pose', 'Squatting pose', 'Kneeling beside wheel'].includes(nextSelections.pose)) {
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, formalPoses));
+      }
+
+      if (nextSelections.scene === 'Concert stage' && nextSelections.handProp === 'Briefcase') {
+        setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, ['Microphone', 'Phone', 'Nothing']));
+      }
+
+      if (nextSelections.scene === 'Concert stage' && nextSelections.carType && nextSelections.carType !== 'No car') {
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+      }
+
+      if (nextSelections.clothingStyle === 'Clubwear' && hasRoyalHeadwear) {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['Concert stage', 'Fashion runway', 'Music studio']));
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, royalPoses));
+        setRandomValue(nextSelections, 'accessories', getRandomMultiSelect(randomSectionOptionsByKey.accessories, ['Statement necklace', 'Luxury watch', 'Sunglasses', 'Rings', 'Diamond studs']));
+        setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, ['Microphone', 'Phone', 'Nothing']));
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+      }
+
+      const activity = nextSelections.activityLifestyle;
+      if (!activityEnvironmentMap[activity] && waterActivities.includes(activity)) {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, waterScenes));
+        setRandomValue(nextSelections, 'clothingStyle', getRandomOption(randomSectionOptionsByKey.clothingStyle, ['Athletic / sport', 'Vacation style', 'Casual streetwear', 'Sporty luxe'], ['Clubwear', 'Executive casual', 'Business casual', 'Office casual', 'Luxury / designer']));
+        setRandomValue(nextSelections, 'topType', getRandomOption(randomSectionOptionsByKey.topType, ['Tank top', 'Compression tee', 'T-shirt', 'Polo shirt', 'Open shirt'], ['Blazer', 'Tailored coat', 'Turtleneck']));
+        setRandomValue(nextSelections, 'bottomType', getRandomOption(randomSectionOptionsByKey.bottomType, ['Athletic shorts', 'Shorts', 'Training shorts', 'Cargo shorts'], ['Dress pants', 'Suit trousers', 'Pleated trousers', 'Slacks']));
+        setRandomValue(nextSelections, 'shoeStyle', getRandomOption(randomSectionOptionsByKey.shoeStyle, ['Classic sneakers', 'Running shoes', 'Slip-on sneakers', 'Training sneakers', 'Sandals', 'Slides'], ['Luxury dress shoes', 'Dress shoes', 'Designer loafers', 'Loafers', 'Chelsea boots', 'Cowboy boots']));
+        setRandomValue(nextSelections, 'headAccessory', getRandomOption(randomSectionOptionsByKey.headAccessory, ['Baseball cap', 'Headband', 'No headwear', 'Bandana']));
+        setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, ['Water bottle', 'Sunglasses in hand', 'Nothing', 'Phone'], ['Briefcase', 'Laptop']));
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, ['Dynamic action pose', 'Confident stance', 'Stepping forward', 'Walking pose', 'Standing relaxed']));
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+        setRandomValue(nextSelections, 'weather', getRandomOption(randomSectionOptionsByKey.weather, ['Sunny', 'Clear', 'Golden hour', 'Tropical heat', 'Windy']));
+        setRandomValue(nextSelections, 'fogAtmosphere', getRandomOption(randomSectionOptionsByKey.fogAtmosphere, ['Ocean mist', 'Light fog', 'Atmospheric glow']));
+      }
+
+      if (!activityEnvironmentMap[activity] && extremeActivities.includes(activity)) {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['Desert road', 'Rooftop', 'Downtown rooftop', 'High-rise balcony', 'Street court']));
+        setRandomValue(nextSelections, 'clothingStyle', getRandomOption(randomSectionOptionsByKey.clothingStyle, ['Athletic / sport', 'Techwear', 'Casual streetwear'], ['Clubwear', 'Luxury / designer', 'Business casual', 'Executive casual']));
+        setRandomValue(nextSelections, 'topType', getRandomOption(randomSectionOptionsByKey.topType, ['Tech jacket', 'Hoodie', 'Compression tee', 'Half-zip pullover', 'Track jacket'], ['Blazer', 'Tailored coat', 'Turtleneck']));
+        setRandomValue(nextSelections, 'bottomType', getRandomOption(randomSectionOptionsByKey.bottomType, ['Track pants', 'Joggers', 'Athletic shorts', 'Training shorts', 'Cargo pants'], ['Dress pants', 'Suit trousers', 'Pleated trousers', 'Slacks']));
+        setRandomValue(nextSelections, 'shoeStyle', getRandomOption(randomSectionOptionsByKey.shoeStyle, ['Running shoes', 'Training sneakers', 'Hiking boots', 'Trail runners', 'Cross-trainers'], ['Luxury dress shoes', 'Dress shoes', 'Designer loafers', 'Loafers']));
+        setRandomValue(nextSelections, 'headAccessory', getRandomOption(randomSectionOptionsByKey.headAccessory, ['Baseball cap', 'Headband', 'No headwear', 'Bandana']));
+        setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, ['Nothing', 'Phone', 'Headphones'], ['Briefcase', 'Laptop', 'Designer bag']));
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, ['Dynamic action pose', 'Running pose', 'Jumping pose', 'Stepping forward', 'Wide stance']));
+        setRandomValue(nextSelections, 'carType', 'No car');
+        setRandomValue(nextSelections, 'carPose', 'No car pose');
+        if (!isKeyLocked('carColor')) delete nextSelections.carColor;
+      }
+
+      if (!activityEnvironmentMap[activity] && casualOutdoorActivities.includes(activity)) {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, outdoorScenes));
+        setRandomValue(nextSelections, 'clothingStyle', getRandomOption(randomSectionOptionsByKey.clothingStyle, ['Casual streetwear', 'Athletic / sport', 'Lounge / relaxed', 'Elevated basics', 'Western modern'], ['Clubwear', 'High fashion', 'Luxury / designer']));
+        setRandomValue(nextSelections, 'topType', getRandomOption(randomSectionOptionsByKey.topType, ['T-shirt', 'Hoodie', 'Open shirt', 'Polo shirt', 'Track jacket', 'Henley shirt'], ['Blazer', 'Tailored coat']));
+        setRandomValue(nextSelections, 'bottomType', getRandomOption(randomSectionOptionsByKey.bottomType, ['Joggers', 'Shorts', 'Cargo pants', 'Jeans', 'Chinos'], ['Dress pants', 'Suit trousers', 'Pleated trousers']));
+        setRandomValue(nextSelections, 'shoeStyle', getRandomOption(randomSectionOptionsByKey.shoeStyle, ['Classic sneakers', 'Running shoes', 'Training sneakers', 'Hiking boots', 'Boots', 'Slip-on sneakers'], ['Luxury dress shoes', 'Dress shoes', 'Designer loafers', 'Loafers']));
+        if (hasRoyalHeadwear) {
+          setRandomValue(nextSelections, 'headAccessory', getRandomOption(randomSectionOptionsByKey.headAccessory, ['Baseball cap', 'Beanie', 'No headwear', 'Bucket hat']));
+        }
+        setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, ['Phone', 'Water bottle', 'Nothing', 'Coffee cup'], ['Briefcase', 'Laptop', 'Designer bag']));
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, ['Standing relaxed', 'Casual walk', 'Walking pose', 'Hands in pockets', 'Leaning casually']));
+      }
+
+      if (!activityEnvironmentMap[activity] && leisureActivities.includes(activity)) {
+        setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, ['City street', 'Japanese street', 'Beach boardwalk', 'Garden patio', 'Rooftop']));
+        setRandomValue(nextSelections, 'clothingStyle', getRandomOption(randomSectionOptionsByKey.clothingStyle, ['Casual streetwear', 'Bold statement fit', 'Street luxe', 'Athletic / sport']));
+        setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, ['Standing relaxed', 'Walking pose', 'Stepping forward', 'Confident stance', 'Casual walk']));
+      }
+
+      applyActivityEnvironmentOverrides(nextSelections);
+    }
+
+    function randomizeSelections() {
+      const nextSelections = { ...selections };
+      const theme = chooseRandomTheme();
+      const prefs = theme.prefs || {};
+
+      setRandomValue(nextSelections, 'preset', undefined);
+      setRandomValue(nextSelections, 'styleCustomNotes', undefined);
+      setRandomValue(nextSelections, 'coreCustomNotes', undefined);
+      setRandomValue(nextSelections, 'headCustomNotes', undefined);
+      setRandomValue(nextSelections, 'clothingCustomNotes', undefined);
+      setRandomValue(nextSelections, 'shoesCustomNotes', undefined);
+      setRandomValue(nextSelections, 'accessoriesCustomNotes', undefined);
+      setRandomValue(nextSelections, 'petType', undefined);
+      setRandomValue(nextSelections, 'petSetup', undefined);
+      setRandomValue(nextSelections, 'petCustomNotes', undefined);
+      setRandomValue(nextSelections, 'carCustomNotes', undefined);
+      setRandomValue(nextSelections, 'customNotes', undefined);
+
+      setRandomValue(nextSelections, 'characterStyle', getRandomOption(randomSectionOptionsByKey.characterStyle, prefs.characterStyle || []));
+      setRandomValue(nextSelections, 'race', getRandomOption(randomSectionOptionsByKey.race, prefs.race || []));
+      setRandomValue(nextSelections, 'skinTone', getRandomOption(randomSectionOptionsByKey.skinTone, prefs.skinTone || []));
+      setRandomValue(nextSelections, 'bodyType', getRandomOption(randomSectionOptionsByKey.bodyType, prefs.bodyType || []));
+      setRandomValue(nextSelections, 'hairstyle', getRandomOption(randomSectionOptionsByKey.hairstyle, prefs.hairstyle || []));
+      setRandomValue(nextSelections, 'headAccessory', getRandomOption(randomSectionOptionsByKey.headAccessory, prefs.headAccessory || []));
+      setRandomValue(nextSelections, 'facialHair', getRandomOption(randomSectionOptionsByKey.facialHair, prefs.facialHair || []));
+      setRandomValue(nextSelections, 'expression', getRandomOption(randomSectionOptionsByKey.expression, prefs.expression || []));
+
+      setRandomValue(nextSelections, 'clothingStyle', getRandomOption(randomSectionOptionsByKey.clothingStyle, prefs.clothingStyle || []));
+      setRandomValue(nextSelections, 'topType', getRandomOption(randomSectionOptionsByKey.topType, prefs.topType || []));
+      setRandomValue(nextSelections, 'bottomType', getRandomOption(randomSectionOptionsByKey.bottomType, prefs.bottomType || []));
+      setRandomValue(nextSelections, 'shoeStyle', getRandomOption(randomSectionOptionsByKey.shoeStyle, prefs.shoeStyle || []));
+      applyColorHarmony(nextSelections, theme);
+
+      setRandomValue(nextSelections, 'accessories', getRandomMultiSelect(randomSectionOptionsByKey.accessories, prefs.accessories || []));
+      setRandomValue(nextSelections, 'handProp', getRandomOption(randomSectionOptionsByKey.handProp, prefs.handProp || []));
+      setRandomValue(nextSelections, 'scene', getRandomOption(randomSectionOptionsByKey.scene, prefs.scene || []));
+      setRandomValue(nextSelections, 'pose', getRandomOption(randomSectionOptionsByKey.pose, prefs.pose || []));
+      applyEnvironmentalSelections(nextSelections);
+      setRandomValue(nextSelections, 'carType', getRandomOption(randomSectionOptionsByKey.carType, prefs.carType || [], ['No car']));
+      setRandomValue(nextSelections, 'carColor', getRandomOption(randomSectionOptionsByKey.carColor, prefs.carColor || [], ['Match outfit']));
+      setRandomValue(nextSelections, 'carPose', getRandomOption(randomSectionOptionsByKey.carPose, prefs.carPose || [], ['No car pose']));
+
+      applyCompatibilityRules(nextSelections, theme);
+
+      selections = nextSelections;
+      syncSelectionsWithActivity();
+      renderOptions();
+      updateSummary();
+      updatePreview();
+      showInlineMessage('🎲 Random selections applied');
+    }
+
+    function scrollPage(direction) {
+      const amount = Math.max(window.innerHeight * 0.85, 420);
+      window.scrollBy({
+        top: direction === 'up' ? -amount : amount,
+        behavior: 'smooth'
+      });
+    }
+
+    function renderCategoryTabs() {
+      const tabs = document.getElementById('category-tabs');
+      tabs.innerHTML = Object.entries(categories).map(([key, cat]) => {
+        const isActive = key === activeCategory;
+        return `
+          <button
+            data-category="${key}"
+            class="category-btn px-4 py-2.5 rounded-2xl text-sm font-medium ${isActive ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20' : 'bg-slate-800/70 text-slate-300 hover:bg-slate-700/80'}"
+          >${cat.icon} ${cat.title}</button>
+        `;
+      }).join('');
+
+      tabs.querySelectorAll('[data-category]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.category;
+          renderCategoryTabs();
+          renderOptions();
+        });
+      });
+    }
+
+    function renderOptions() {
+      const panel = document.getElementById('options-panel');
+      const cat = categories[activeCategory];
+
+      let html = `
+        <div class="mb-6">
+          <h2 class="text-2xl font-bold mb-1">${cat.icon} ${cat.title}</h2>
+          <p class="text-slate-400 text-sm">${cat.subtitle}</p>
+        </div>
+      `;
+
+      cat.sections.forEach(section => {
+        const sectionLocked = isKeyLocked(section.key);
+        html += `
+          <div class="mb-6">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">${section.name}</h3>
+              <button
+                type="button"
+                data-lock-key="${section.key}"
+                aria-pressed="${sectionLocked ? 'true' : 'false'}"
+                title="${sectionLocked ? 'Unlock field' : 'Lock field'}"
+                class="px-3 py-2 rounded-2xl text-xs font-medium border ${sectionLocked ? 'bg-amber-500/20 text-amber-300 border-amber-400/30' : 'bg-slate-800/70 text-slate-300 border-slate-700/60 hover:bg-slate-700/80'}"
+              >${sectionLocked ? '🔒 Locked' : '🔓 Lock'}</button>
+            </div>
+        `;
+
+        if (section.isTextInput) {
+          const value = selections[section.key] || '';
+          html += `
+            <input
+              type="text"
+              data-key="${section.key}"
+              value="${escapeHtml(value)}"
+              placeholder="${escapeHtml(section.placeholder || '')}"
+              ${sectionLocked ? 'disabled' : ''}
+              class="text-input w-full px-4 py-3 rounded-2xl bg-slate-800/90 text-white border border-slate-600/50 focus:border-indigo-500 focus:outline-none ${sectionLocked ? 'opacity-60 cursor-not-allowed' : ''}"
+            />
+          `;
+        } else {
+          html += `<div class="flex flex-wrap gap-2">`;
+          section.options.forEach(option => {
+            const isMulti = !!section.multiSelect;
+            const selected = isMulti
+              ? (selections[section.key] || []).includes(option)
+              : selections[section.key] === option;
+
+            html += `
+              <button
+                type="button"
+                data-key="${section.key}"
+                data-value="${escapeHtml(option)}"
+                data-multi="${isMulti ? 'true' : 'false'}"
+                ${sectionLocked ? 'disabled' : ''}
+                class="chip px-4 py-2 rounded-2xl text-sm font-medium ${selected ? 'bg-indigo-500 text-white selected' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'} ${sectionLocked ? 'opacity-60 cursor-not-allowed' : ''}"
+              >${escapeHtml(option)}</button>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        html += `</div>`;
+      });
+
+      panel.innerHTML = html;
+
+      panel.querySelectorAll('[data-lock-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.lockKey;
+          lockedKeys[key] = !lockedKeys[key];
+          renderOptions();
+          updateSummary();
+        });
+      });
+
+      panel.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.key;
+          const value = chip.dataset.value;
+          const isMulti = chip.dataset.multi === 'true';
+
+          if (isKeyLocked(key)) return;
+
+          if (isMulti) {
+            const current = Array.isArray(selections[key]) ? [...selections[key]] : [];
+
+            if (value === 'None') {
+              selections[key] = ['None'];
+            } else {
+              const filtered = current.filter(item => item !== 'None');
+              const index = filtered.indexOf(value);
+              if (index > -1) {
+                filtered.splice(index, 1);
+              } else {
+                filtered.push(value);
+              }
+              if (filtered.length) {
+                selections[key] = filtered;
+              } else {
+                delete selections[key];
+              }
+            }
+          } else {
+            if (key === 'preset') {
+              if (value === 'None') {
+                delete selections.preset;
+              } else {
+                applyPreset(value);
+              }
+            } else if (selections[key] === value) {
+              delete selections[key];
+            } else {
+              selections[key] = value;
+            }
+          }
+
+          syncSelectionsWithActivity();
+          renderOptions();
+          updateSummary();
+          updatePreview();
+        });
+      });
+
+      panel.querySelectorAll('.text-input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const key = e.target.dataset.key;
+          if (isKeyLocked(key)) return;
+          const value = e.target.value.trim();
+          if (value) selections[key] = value;
+          else delete selections[key];
+          syncSelectionsWithActivity();
+          updateSummary();
+          updatePreview();
+        });
+      });
+    }
+
+    function updateSummary() {
+      syncSelectionsWithActivity();
+      const container = document.getElementById('summary-chips');
+      const entries = Object.entries(selections);
+
+      if (!entries.length) {
+        container.innerHTML = '<span class="text-sm text-slate-500 italic">No selections yet</span>';
+        document.getElementById('live-prompt-tease').textContent = 'Pick options and I’ll turn them into a cleaner image prompt over here.';
+        return;
+      }
+
+      container.innerHTML = entries.map(([key, value]) => {
+        const displayValue = formatDisplayValue(value);
+        return `
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-indigo-500/15 text-indigo-200 text-xs border border-indigo-400/20">
+            <span>${escapeHtml(displayValue)}</span>
+            <button type="button" data-remove="${key}" class="text-indigo-300 hover:text-white">✕</button>
+          </span>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.remove;
+          if (isKeyLocked(key)) return;
+          delete selections[key];
+          syncSelectionsWithActivity();
+          renderOptions();
+          updateSummary();
+          updatePreview();
+        });
+      });
+
+      document.getElementById('live-prompt-tease').textContent = buildPromptText(false);
+    }
+
+    function updatePreview() {
+      const preview = document.getElementById('character-preview');
+      const hasSelections = Object.keys(selections).length > 0;
+
+      if (!hasSelections) {
+        preview.innerHTML = `
+          <div class="text-center p-6">
+            <div class="text-6xl mb-4 float-animation">🧑‍🎨</div>
+            <p class="text-slate-400 text-sm">Select options to build your character</p>
+          </div>
+        `;
+        return;
+      }
+
+      const style = selections.characterStyle || 'Illustrated';
+      const skinTone = getSkinColor(selections.skinTone);
+      const topColor = getColor(selections.topColor);
+      const bottomColor = getColor(selections.bottomColor);
+      const expression = selections.expression || 'Calm';
+
+      preview.innerHTML = `
+        <div class="relative w-full h-full flex items-center justify-center">
+          <svg viewBox="0 0 220 280" class="w-full h-full max-w-[220px] float-animation">
+            ${style.includes('Chibi') ? generateChibiSVG(skinTone, topColor, bottomColor, expression) : generateRegularSVG(skinTone, topColor, bottomColor, expression)}
+          </svg>
+        </div>
+      `;
+    }
+
+    function getSkinColor(tone) {
+      const tones = {
+        'Light': '#fde7d4',
+        'Light-medium': '#deb896',
+        'Medium': '#c49a6c',
+        'Medium-deep': '#a67c52',
+        'Deep': '#8b5a2b',
+        'Deep rich': '#5c3317',
+        'Warm undertone': '#d4a574',
+        'Neutral undertone': '#b8956b',
+        'Cool undertone': '#a08060'
+      };
+      return tones[tone] || '#c49a6c';
+    }
+
+    function getColor(color) {
+      const colors = {
+        'Black': '#111827',
+        'White': '#f8fafc',
+        'Gray': '#6b7280',
+        'Navy': '#1e3a5f',
+        'Royal blue': '#4169e1',
+        'Red': '#dc2626',
+        'Green': '#16a34a',
+        'Yellow': '#eab308',
+        'Brown': '#78350f',
+        'Blue': '#3b82f6',
+        'Tan': '#d2b48c',
+        'Olive': '#6b8e23',
+        'Dark wash': '#1e3a5f',
+        'Light wash': '#87ceeb'
+      };
+      return colors[color] || '#374151';
+    }
+
+    function mouthPath(expression) {
+      const map = {
+        'Smiling': 'M 90 98 Q 110 114 130 98',
+        'Confident smirk': 'M 95 100 Q 108 106 125 98',
+        'Calm': 'M 95 100 Q 110 102 125 100',
+        'Serious': 'M 95 100 Q 110 99 125 100',
+        'Focused': 'M 96 100 Q 110 101 124 100',
+        'Playful': 'M 94 99 Q 112 112 126 96',
+        'Side-eye': 'M 96 100 Q 110 103 124 100',
+        'Thinking': 'M 98 101 Q 110 100 122 101',
+        'Chill': 'M 95 100 Q 110 103 125 100',
+        'Bold': 'M 92 99 Q 110 110 128 99'
+      };
+      return map[expression] || map['Calm'];
+    }
+
+    function generateChibiSVG(skin, top, bottom, expression) {
+      return `
+        <defs>
+          <filter id="shadow1"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="rgba(0,0,0,.35)"/></filter>
+        </defs>
+        <ellipse cx="110" cy="72" rx="58" ry="53" fill="${skin}" filter="url(#shadow1)"/>
+        <ellipse cx="110" cy="45" rx="52" ry="32" fill="#111827"/>
+        <ellipse cx="90" cy="72" rx="12" ry="15" fill="white"/>
+        <ellipse cx="130" cy="72" rx="12" ry="15" fill="white"/>
+        <circle cx="92" cy="74" r="6" fill="#111827"/>
+        <circle cx="132" cy="74" r="6" fill="#111827"/>
+        <circle cx="94" cy="72" r="2" fill="white"/>
+        <circle cx="134" cy="72" r="2" fill="white"/>
+        <path d="${mouthPath(expression)}" stroke="#111827" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <rect x="78" y="124" width="64" height="72" rx="16" fill="${top}"/>
+        <ellipse cx="60" cy="154" rx="12" ry="25" fill="${top}"/>
+        <ellipse cx="160" cy="154" rx="12" ry="25" fill="${top}"/>
+        <circle cx="60" cy="178" r="10" fill="${skin}"/>
+        <circle cx="160" cy="178" r="10" fill="${skin}"/>
+        <rect x="84" y="190" width="20" height="42" rx="8" fill="${bottom}"/>
+        <rect x="116" y="190" width="20" height="42" rx="8" fill="${bottom}"/>
+        <ellipse cx="94" cy="238" rx="15" ry="10" fill="#374151"/>
+        <ellipse cx="126" cy="238" rx="15" ry="10" fill="#374151"/>
+      `;
+    }
+
+    function generateRegularSVG(skin, top, bottom, expression) {
+      return `
+        <defs>
+          <filter id="shadow2"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="rgba(0,0,0,.35)"/></filter>
+        </defs>
+        <ellipse cx="110" cy="48" rx="35" ry="40" fill="${skin}" filter="url(#shadow2)"/>
+        <ellipse cx="110" cy="27" rx="32" ry="20" fill="#111827"/>
+        <ellipse cx="98" cy="48" rx="5" ry="6" fill="white"/>
+        <ellipse cx="122" cy="48" rx="5" ry="6" fill="white"/>
+        <circle cx="99" cy="49" r="3" fill="#111827"/>
+        <circle cx="123" cy="49" r="3" fill="#111827"/>
+        <path d="M 110 52 L 107 62 L 113 62" stroke="#8b5a2b" stroke-width="1.5" fill="none"/>
+        <path d="${mouthPath(expression)}" stroke="#111827" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <rect x="102" y="83" width="16" height="14" fill="${skin}"/>
+        <rect x="74" y="96" width="72" height="92" rx="12" fill="${top}"/>
+        <rect x="53" y="98" width="20" height="70" rx="8" fill="${top}"/>
+        <rect x="147" y="98" width="20" height="70" rx="8" fill="${top}"/>
+        <ellipse cx="63" cy="172" rx="11" ry="10" fill="${skin}"/>
+        <ellipse cx="157" cy="172" rx="11" ry="10" fill="${skin}"/>
+        <rect x="80" y="188" width="24" height="70" rx="8" fill="${bottom}"/>
+        <rect x="116" y="188" width="24" height="70" rx="8" fill="${bottom}"/>
+        <rect x="78" y="254" width="29" height="14" rx="5" fill="#374151"/>
+        <rect x="114" y="254" width="29" height="14" rx="5" fill="#374151"/>
+      `;
+    }
+
+    function listToPhrase(items) {
+      const cleaned = items.filter(Boolean);
+      if (!cleaned.length) return '';
+      if (cleaned.length === 1) return cleaned[0];
+      if (cleaned.length === 2) return `${cleaned[0]} and ${cleaned[1]}`;
+      return `${cleaned.slice(0, -1).join(', ')}, and ${cleaned[cleaned.length - 1]}`;
+    }
+
+    function buildPromptText(withHtml = true) {
+      const parts = [];
+      const push = (text) => { if (text && text !== 'None') parts.push(text); };
+
+      const accessories = Array.isArray(selections.accessories)
+        ? selections.accessories.filter(item => item !== 'None')
+        : [];
+
+      push(selections.characterStyle && selections.characterStyle !== 'None' ? selections.characterStyle : 'Male character');
+      push(selections.race && selections.race !== 'None' ? `male character, ${selections.race}` : 'male character');
+      push(selections.skinTone && selections.skinTone !== 'None' ? `with ${selections.skinTone.toLowerCase()} skin` : '');
+      push(selections.bodyType && selections.bodyType !== 'None' ? `and a ${selections.bodyType.toLowerCase()} build` : '');
+
+      const headBits = [
+        (selections.hairstyle && selections.hairstyle !== 'None') ? `${selections.hairstyle.toLowerCase()} hairstyle` : '',
+        (selections.facialHair && !['None', 'No facial hair', 'Clean shaven'].includes(selections.facialHair)) ? `${selections.facialHair.toLowerCase()}` : '',
+        (selections.expression && selections.expression !== 'None') ? `${selections.expression.toLowerCase()} expression` : ''
+      ].filter(Boolean);
+      if (headBits.length) push(`featuring ${listToPhrase(headBits)}`);
+
+      if (selections.headAccessory && !['None', 'No headwear'].includes(selections.headAccessory)) {
+        push(`wearing a ${selections.headAccessory.toLowerCase()}`);
+      }
+
+      if (selections.clothingStyle && selections.clothingStyle !== 'None') push(`${selections.clothingStyle.toLowerCase()} aesthetic`);
+
+      const outfitBits = [];
+      if (selections.topType && selections.topType !== 'None') outfitBits.push(`${(selections.topColor && selections.topColor !== 'None') ? selections.topColor.toLowerCase() + ' ' : ''}${selections.topType.toLowerCase()}`);
+      if (selections.bottomType && selections.bottomType !== 'None') outfitBits.push(`${(selections.bottomColor && selections.bottomColor !== 'None') ? selections.bottomColor.toLowerCase() + ' ' : ''}${selections.bottomType.toLowerCase()}`);
+      if (outfitBits.length) push(`outfit includes ${listToPhrase(outfitBits)}`);
+
+      if (selections.shoeStyle && selections.shoeStyle !== 'None') {
+        push(`${(selections.shoeColor && selections.shoeColor !== 'None') ? selections.shoeColor.toLowerCase() + ' ' : ''}${selections.shoeStyle.toLowerCase()}`);
+      }
+
+      if (accessories.length) push(`styled with ${listToPhrase(accessories.map(v => v.toLowerCase()))}`);
+      if (selections.handProp && !['None', 'Nothing'].includes(selections.handProp)) push(`holding a ${selections.handProp.toLowerCase()}`);
+
+      if (selections.petType && selections.petType !== 'None') {
+        const petLabel = formatPetLabel(selections.petType);
+        if (selections.petSetup && selections.petSetup !== 'None') {
+          push(`with ${petLabel} ${selections.petSetup.toLowerCase()}`);
+        } else {
+          push(`with ${petLabel} as part of the scene`);
+        }
+      }
+
+      if (selections.pose && selections.pose !== 'None') push(`${selections.pose.toLowerCase()} pose`);
+
+      if (selections.carType && !['None', 'No car'].includes(selections.carType)) {
+        let carText = `${(selections.carColor && selections.carColor !== 'None') ? selections.carColor.toLowerCase() + ' ' : ''}${selections.carType.toLowerCase()}`;
+        if (selections.carPose && !['None', 'No car pose'].includes(selections.carPose)) {
+          carText += `, ${selections.carPose.toLowerCase()}`;
+        }
+        push(carText);
+      }
+
+      if (selections.scene && selections.scene !== 'None') push(`set in ${selections.scene.toLowerCase()}`);
+      if (selections.weather && selections.weather !== 'None') push(`with ${selections.weather.toLowerCase()} weather`);
+      if (selections.fogAtmosphere && selections.fogAtmosphere !== 'None') push(`${selections.fogAtmosphere.toLowerCase()}`);
+      if (selections.activityLifestyle && selections.activityLifestyle !== 'None') push(`${selections.activityLifestyle.toLowerCase()}`);
+
+      ['styleCustomNotes', 'coreCustomNotes', 'headCustomNotes', 'clothingCustomNotes', 'shoesCustomNotes', 'accessoriesCustomNotes', 'petCustomNotes', 'carCustomNotes', 'customNotes'].forEach(key => {
+        if (selections[key]) push(selections[key]);
+      });
+
+      const finalText = parts.filter(Boolean).join(', ') + ', clean composition, believable styling, sharp focus, premium lighting';
+      return withHtml ? escapeHtml(finalText) : finalText;
+    }
+
+
+    function getPromptHistory() {
+      if (!promptHistoryStorageAvailable) {
+        return Array.isArray(promptHistoryMemory) ? promptHistoryMemory : [];
+      }
+
+      try {
+        const saved = window.localStorage.getItem(PROMPT_HISTORY_KEY);
+        const parsed = JSON.parse(saved || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePromptToHistory(promptText) {
+      const history = getPromptHistory();
+      const next = [
+        {
+          prompt: promptText,
+          savedAt: new Date().toLocaleString()
+        },
+        ...history.filter(item => item && item.prompt !== promptText)
+      ].slice(0, 20);
+
+      if (!promptHistoryStorageAvailable) {
+        promptHistoryMemory = next;
+        return;
+      }
+
+      try {
+        window.localStorage.setItem(PROMPT_HISTORY_KEY, JSON.stringify(next));
+      } catch {
+        promptHistoryMemory = next;
+      }
+    }
+
+    function renderPromptHistoryMarkup() {
+      const history = getPromptHistory();
+      if (!history.length) {
+        return '<p class="text-sm text-slate-400">No saved prompts yet.</p>';
+      }
+
+      return history.map((item, index) => `
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-700/50 p-4 space-y-2">
+          <div class="flex items-center justify-between gap-3 text-xs text-slate-400">
+            <span>Saved ${escapeHtml(item.savedAt || '')}</span>
+            <button type="button" data-history-copy="${index}" class="px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 hover:bg-slate-700 text-slate-200">Copy</button>
+          </div>
+          <p class="text-sm text-slate-200 leading-6 whitespace-pre-wrap">${escapeHtml(item.prompt || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    function bindPromptHistoryCopyButtons() {
+      document.querySelectorAll('[data-history-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const history = getPromptHistory();
+          const item = history[Number(btn.dataset.historyCopy)];
+          if (item?.prompt) copyText(item.prompt, '✅ Saved prompt copied');
+        });
+      });
+    }
+
+    function refreshPromptHistorySection() {
+      const container = document.getElementById('prompt-history-list');
+      if (!container) return;
+      container.innerHTML = renderPromptHistoryMarkup();
+      bindPromptHistoryCopyButtons();
+    }
+
+    function buildThreeVariationsPrompt(basePrompt) {
+      const instruction = 'Keep the same character identity, ethnicity, and skin tone, but fully change hair, outfit, shoes, accessories, pose, camera, lighting, shadow, facial expression, and scene so this variation looks obviously different from the others.';
+      return `Variation 1:
+${basePrompt}
+
+${instruction}
+
+Variation 2:
+${basePrompt}
+
+${instruction}
+
+Variation 3:
+${basePrompt}
+
+${instruction}`;
+    }
+
+    function buildEightSecondVideoScript(basePrompt) {
+      const vibe = (selections.clothingStyle || 'confident style').toLowerCase();
+      const expression = (selections.expression || 'bold').toLowerCase();
+      const pose = (selections.pose || 'confident stance').toLowerCase();
+      const prop = selections.handProp && selections.handProp !== 'Nothing' && selections.handProp !== 'None'
+        ? selections.handProp.toLowerCase()
+        : null;
+      const weather = selections.weather && selections.weather !== 'None'
+        ? selections.weather.toLowerCase()
+        : null;
+
+      const motionLine = prop
+        ? `Small movement with the ${prop}, then settle back into ${pose} energy.`
+        : `Small movement beat, then settle into ${pose} energy.`;
+
+      const weatherLine = weather
+        ? ` Pace stays clean and controlled with a ${weather} edge in the mood.`
+        : '';
+
+      return `8-Second Video Prompt Script
+
+Base prompt: ${basePrompt}
+
+Second 0-2:
+Start with a clean confidence beat. Slow step-in, quick pause, let the ${expression} energy land immediately.
+
+Second 2-5:
+Build momentum with subtle body movement and attitude-driven pacing. ${motionLine}${weatherLine}
+
+Second 5-8:
+End on the strongest hero moment. Hold the final beat, let the confidence hit, then finish with a sharp promo-style stop.
+
+Voiceover:
+"Stay sharp. Stay ready. Let your presence do the talking."
+
+On-screen text:
+"${titleCase(vibe)}. Real presence. Zero hesitation."
+
+Sound direction:
+Punchy modern beat, light riser into the middle, clean bass hit under the voiceover, soft impact at the end, polished promo pacing.`;
+    }
+
+    function buildSunoPromptScript(basePrompt) {
+      const style = selections.characterStyle || 'Cinematic Realism';
+      const vibe = selections.clothingStyle || 'confident';
+      const expression = selections.expression || 'bold';
+      const scene = selections.scene || 'city night';
+      const weather = selections.weather && selections.weather !== 'None' ? selections.weather.toLowerCase() : '';
+      const atmosphere = selections.fog && selections.fog !== 'None' ? selections.fog.toLowerCase() : '';
+      const accessoryList = Array.isArray(selections.accessories)
+        ? selections.accessories.filter(v => v !== 'None').slice(0, 2).map(v => v.toLowerCase())
+        : [];
+      const accessoryText = accessoryList.length ? accessoryList.join(' and ') : 'clean details';
+      const genreIdeas = 'flexible — pop, trap, house, R&B, synthwave, funk, afro-fusion, indie, cinematic';
+
+      const jingleLyrics = [
+        'Step out fresh, yeah, I own my lane,',
+        'Cool in the pressure, shine in the frame,',
+        'Bold heart, smooth walk, never move lame,',
+        'Hands in my pockets, still run the game,',
+        'Lift that vibe, let the whole world know,',
+        'Confidence up when I step and go,',
+        'Clean, too sharp, with a natural glow,',
+        'Big main-character energy, steal the show.'
+      ].join('\n');
+
+      const song30Lyrics = [
+        'Verse:',
+        'Dust on the road but I keep it clean,',
+        'Quiet confidence, you know what I mean,',
+        `From a ${scene.toLowerCase()} vibe to a whole new scene,`,
+        'Every step locked in, every move pristine,',
+        '',
+        'Pre-Chorus:',
+        'No rush, no panic, I stay composed,',
+        'Calm on the outside, fire enclosed,',
+        '',
+        'Chorus:',
+        'Turn it up, let the good vibe hit,',
+        'Walk in bold and the whole room shifts,',
+        'Cool like that, yeah I stay legit,',
+        'Built for the glow, I was made for this.'
+      ].join('\n');
+
+      const minuteLyrics = [
+        'Verse 1:',
+        `Got that ${expression.toLowerCase()} face and a ${vibe.toLowerCase()} soul,`,
+        'Head up high, steady pace, full control,',
+        weather ? `Move through the ${weather} like I already know,` : 'Move through the moment like I already know,',
+        atmosphere ? `Cut through the ${atmosphere}, still steal the whole show,` : 'Even in the pressure, still steal the whole show,',
+        '',
+        'Pre-Chorus:',
+        'I do not fold, I do not chase,',
+        'I let that light sit on my face,',
+        `Sharp with the details, ${accessoryText},`,
+        'Every little step got style and grace,',
+        '',
+        'Chorus:',
+        'Main-character mood when I step outside,',
+        'Cool, composed, with that natural pride,',
+        'Big energy wave and it never lies,',
+        'I was born to glow, not born to hide,',
+        '',
+        'Verse 2:',
+        `${style} feel but the soundtrack free,`,
+        'Could be bass-heavy bounce or smooth melody,',
+        'Whatever the genre, keep that same energy,',
+        'Confident, catchy, and easy to sing with me,',
+        '',
+        'Outro:',
+        'Hands in my pockets, world on pause,',
+        'Stay that cool with no applause,',
+        'When I walk in, they know the cause,',
+        'Whole vibe clean because I make the laws.'
+      ].join('\n');
+
+      return `Suno Prompt Script
+
+Base prompt: ${basePrompt}
+
+Suggested settings:
+- Weirdness: 15% to 30%
+- Style influence: 45% to 65%
+- Audio influence: 20% to 40%
+
+1) Jingle
+Style / Genre ideas: ${genreIdeas}
+Lyrics:
+${jingleLyrics}
+
+2) 30-Second Song
+Style / Genre ideas: ${genreIdeas}
+Lyrics:
+${song30Lyrics}
+
+3) 1-Minute Song
+Style / Genre ideas: ${genreIdeas}
+Lyrics:
+${minuteLyrics}`;
+    }
+
+    function buildMarketingCardMarkup(title, id, content) {
+      return `
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-700/50 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <h4 class="text-sm font-semibold text-slate-100">${escapeHtml(title)}</h4>
+            <button type="button" data-copy-target="${escapeHtml(id)}" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 hover:bg-slate-700 text-xs font-semibold text-slate-200">📋 Copy</button>
+          </div>
+          <div id="${escapeHtml(id)}" class="rounded-2xl bg-slate-950/70 border border-slate-800/70 p-3 text-sm text-slate-200 leading-7 whitespace-pre-wrap">${escapeHtml(content)}</div>
+        </div>
+      `;
+    }
+
+    function buildAllMarketingText(marketing) {
+      return [
+        'Sales Copy',
+        marketing.salesCopy,
+        '',
+        'Caption Ideas',
+        marketing.captionIdeas,
+        '',
+        'Marketing Angles',
+        marketing.marketingAngles,
+        '',
+        'SEO Pack',
+        marketing.seoPack,
+        '',
+        'CTA Pack',
+        marketing.ctaPack,
+        '',
+        'Email Promo',
+        marketing.emailPack,
+        '',
+        'Pinterest Pack',
+        marketing.pinterestPack,
+        '',
+        'TikTok Pack',
+        marketing.tiktokPack,
+        '',
+        'Facebook Pack',
+        marketing.facebookPack,
+        '',
+        'Instagram Pack',
+        marketing.instagramPack,
+        '',
+        'YouTube Pack',
+        marketing.youtubePack,
+        '',
+        'Ad Copy Pack',
+        marketing.adCopyPack,
+        '',
+        'Hashtag Pack',
+        marketing.hashtagPack
+      ].join('\n');
+    }
+
+    function buildMarketingSuite(basePrompt) {
+      const productName = defaultConfig.app_title || 'CHILL GUY PROMPT GENERATOR';
+      const cleanProductName = titleCase(productName.toLowerCase());
+      const style = selections.characterStyle && selections.characterStyle !== 'None'
+        ? selections.characterStyle
+        : 'Realistic or stylized';
+      const vibe = selections.clothingStyle && selections.clothingStyle !== 'None'
+        ? selections.clothingStyle
+        : 'confident';
+      const scene = selections.scene && selections.scene !== 'None'
+        ? selections.scene
+        : 'studio-ready';
+      const activity = selections.activityLifestyle && selections.activityLifestyle !== 'None'
+        ? selections.activityLifestyle
+        : '';
+      const topType = selections.topType && selections.topType !== 'None'
+        ? selections.topType
+        : 'statement fit';
+      const pose = selections.pose && selections.pose !== 'None'
+        ? selections.pose
+        : 'hero pose';
+      const promptStyle = style.toLowerCase();
+      const vibeText = vibe.toLowerCase();
+      const sceneText = scene.toLowerCase();
+      const activityText = activity ? activity.toLowerCase() : 'premium creator energy';
+      const focusLine = `${promptStyle} male characters with ${vibeText} energy`;
+      const shortPitch = `${cleanProductName} helps creators build ${focusLine}, promo-ready visuals, and marketing content from one polished dashboard.`;
+      const imageLine = `This build features a ${promptStyle} character in a ${sceneText} setup with ${activityText}, ${topType.toLowerCase()}, and ${pose.toLowerCase()} energy.`;
+      const linkLine = 'Replace [YOUR LINK] with your webpage, shop link, or product page before posting.';
+
+      const salesCopy = `Main Sales Hook:\n${cleanProductName} helps you create ${focusLine} without getting buried in confusing tools or bland outputs.\n\nShort Product Pitch:\nCreate realistic, cartoon, and semi-chibi male characters with premium detail, stronger creative direction, and built-in content support for promos, launches, and social posts.\n\nWhy It Sells:\n- Gives creators polished visuals faster\n- Makes content feel more premium and intentional\n- Turns one concept into images, captions, scripts, and promo ideas\n- Helps bridge the gap between creation and marketing\n\nPlug-In Line:\n${shortPitch}\n\nQuick Note:\n${linkLine}`;
+
+      const captionIdeas = `1. Built this whole vibe in minutes and it still looks like a premium studio shoot. [YOUR LINK]\n\n2. If you want ${focusLine} without the design overwhelm, this is the tool. [YOUR LINK]\n\n3. Main-character energy, polished details, and way less guesswork. That is the whole point. [YOUR LINK]\n\n4. I used one generator to go from idea to content-ready character art faster than usual. [YOUR LINK]\n\n5. This is for creators who want their visuals to stop looking random and start looking intentional. [YOUR LINK]\n\n6. Clean style. Better prompts. Stronger content. More reasons for people to click. [YOUR LINK]\n\n7. If your brand needs scroll-stopping male character visuals, start here. [YOUR LINK]\n\n8. Created a ${promptStyle} character with ${vibeText} energy and already know this is promo material. [YOUR LINK]`;
+
+      const marketingAngles = `1. Sell speed: go from idea to polished character concept faster\n2. Sell ease: beginner-friendly without boring results\n3. Sell quality: better styling, stronger direction, cleaner outputs\n4. Sell confidence: helps creators post with less second-guessing\n5. Sell consistency: visuals, captions, and promo ideas stay aligned\n6. Sell versatility: useful for covers, mockups, branding, launches, and content\n7. Sell value: one tool can support image, video, audio, and promo planning\n8. Sell identity: ideal for brands that want confident, stylish, premium male visuals`;
+
+      const seoPack = `SEO Title:\n${cleanProductName} | Create Realistic & Cartoon Male Characters Fast\n\nMeta Description:\nCreate realistic, cartoon, and semi-chibi male characters with confidence, drip, and premium detail. Build visuals, captions, scripts, and promo-ready marketing content in one beginner-friendly generator.\n\nSlug:\nchill-guy-generator-realistic-cartoon-male-characters\n\nSEO Keywords:\nAI male character generator, realistic male character prompts, cartoon male character generator, semi chibi male prompts, luxury male character creator, streetwear AI character tool, creator marketing prompt generator, AI content generator for creators, male branding visuals, premium AI character prompts\n\nBlog / Content Title Ideas:\n1. How to Create Premium Male Character Visuals with AI\n2. Realistic vs Cartoon Male Characters: Which Style Converts Better\n3. How Creators Can Turn One Character Prompt into a Full Content Campaign\n4. Best Ways to Use AI Male Character Visuals for Branding and Promotions\n5. How to Make AI Character Content Look More Professional`;
+
+      const ctaPack = `1. Grab the generator now\n2. Start creating better character visuals today\n3. Turn your next idea into promo-ready content\n4. Click to build your first premium character\n5. Get the tool and create faster\n6. Upgrade your content flow now\n7. Shop the generator\n8. Tap in and build your next campaign\n9. Get instant access\n10. Bring your brand visuals to life\n11. Create with less overwhelm\n12. Visit the page and see what you can build`;
+
+      const emailPack = `Subject Lines:\n1. Your next premium character generator is here\n2. Create realistic or cartoon male characters faster\n3. This tool does more than build prompts\n4. Want better visuals without the tech stress?\n5. New drop: premium male character generator\n\nPreview Text:\nCreate polished male characters, captions, promo ideas, and launch-ready content from one dashboard.\n\nEmail Body:\nHey there,\n\nIf you have been wanting better male character visuals without wasting time jumping between tools, this is for you. ${cleanProductName} helps you create ${focusLine}, short-form content ideas, captions, marketing angles, and promo-ready messaging from one polished dashboard.\n\nWhy people love it:\n- easier to use than most complicated AI workflows\n- faster to turn one idea into a full content asset\n- stronger visual direction for more polished results\n- useful for social media, product promos, websites, mockups, and launch content\n\n${imageLine}\n\nIf you want visuals and marketing support in one place, grab it here: [YOUR LINK]\n\nTalk soon,\n[YOUR NAME]`;
+
+      const pinterestPack = `Pin Title Ideas:\n1. Realistic & Cartoon Male Character Generator\n2. Create Premium AI Male Characters Fast\n3. Male Character Prompt Generator for Creators\n4. Streetwear & Luxury AI Character Tool\n5. AI Generator for Premium Male Branding Visuals\n6. Semi-Chibi and Realistic Male Character Ideas\n7. Creator Tool for Polished Male Character Content\n8. Build Better AI Character Prompts in Minutes\n\nPin Descriptions:\n1. Create realistic, cartoon, and semi-chibi male characters with polished styling, premium detail, and scroll-stopping energy. Great for creators, mockups, promos, and brand visuals. [YOUR LINK]\n\n2. Use one generator to create premium male character prompts, captions, video ideas, and launch-ready content faster. Ideal for websites, product covers, and social promos. [YOUR LINK]\n\n3. Want confident, stylish male character visuals that feel more intentional? This tool helps you build stronger prompts and better marketing content from one dashboard. [YOUR LINK]`;
+
+      const tiktokPack = `Hook Ideas:\n1. If your AI characters still look random, fix this\n2. I got this premium male character look without touching complicated software\n3. This generator just saved me a stupid amount of time\n4. Watch me turn one idea into a whole content flow\n5. If you sell digital products, you need visuals like this\n6. This is how I make AI content look way more expensive\n\nCaption Ideas:\n1. Built this ${promptStyle} male character and got promo content out of it too. [LINK IN BIO]\n2. Not just a prompt generator. This thing helps me build visuals and market them. [LINK IN BIO]\n3. Premium character visuals without the design stress. [LINK IN BIO]\n\nTikTok CTA:\nComment \"LINK\" if you want the tool or hit the link in bio.\n\nTikTok Notes:\nShow the final character first, then reveal the dashboard, then end with the CTA. Keep clips fast and clean.`;
+
+      const facebookPack = `Facebook Post 1:\nNeed better male character visuals for your brand, promos, or digital products? ${cleanProductName} helps you create realistic and stylized characters that feel polished, intentional, and content-ready without the usual overwhelm. Grab it here: [YOUR LINK]\n\nFacebook Post 2:\nThis tool was built for creators who want more than a prompt. You can create premium male character visuals, captions, promo ideas, and launch-ready content from one place. If you are tired of piecing everything together manually, this will help. [YOUR LINK]\n\nFacebook Post 3:\nCreated a ${promptStyle} male character with ${vibeText} energy and already have content ideas, promo angles, and caption options to match. That is exactly why this tool saves time. [YOUR LINK]`;
+
+      const instagramPack = `Instagram Caption 1:\nMain-character energy, better styling, and cleaner direction.\n\nThis is what happens when your visuals stop feeling random and start feeling intentional.\n\n${cleanProductName} helps me create premium male character content faster and with way less guesswork.\n\n[YOUR LINK]\n\nInstagram Caption 2:\nBuilt this ${promptStyle} character and already know exactly how to promote it.\n\nThat is the difference between making content and making content that actually works for your brand.\n\n[YOUR LINK]\n\nInstagram Caption 3:\nIf you want realistic or stylized male characters that feel polished, premium, and scroll-stopping, this is the tool.\n\nIt helps with visuals, captions, scripts, and promo ideas in one place.\n\n[YOUR LINK]`;
+
+      const youtubePack = `YouTube Title Ideas:\n1. I Used This Generator to Create Premium Male Character Content\n2. How to Create Realistic and Cartoon Male Characters with AI\n3. The Male Character Generator That Helps With Marketing Too\n4. Build Better AI Character Prompts for Branding and Content\n5. How I Turn One Character Idea into a Full Promo Workflow\n6. Best Male Character Generator for Premium Creator Visuals\n\nYouTube Description:\nIn this video I am showing how I use ${cleanProductName} to build ${focusLine}, captions, promo ideas, and content-ready marketing assets from one dashboard. This is a beginner-friendly way to create more polished visuals without bouncing between a bunch of tools. Grab it here: [YOUR LINK]\n\nYouTube Shorts Hook:\nI used one generator to create the character, the caption, and the promo angle.\n\nYouTube CTA:\nCheck the link in the description to grab the generator.`;
+
+      const adCopyPack = `Headline Ideas:\n1. Create Premium Male Characters Fast\n2. Realistic & Cartoon Male Characters in Minutes\n3. Better AI Character Visuals Start Here\n4. One Generator. Stronger Content.\n5. Build Polished Character Content Faster\n6. AI Male Character Tool for Creators\n7. Create Scroll-Stopping Male Visuals\n8. Turn One Idea into a Full Promo Flow\n9. Premium Character Prompts Without the Stress\n10. Stylish Male Characters for Branding & Content\n\nPrimary Text Options:\n1. Create realistic, cartoon, and semi-chibi male characters with stronger styling, cleaner prompts, and built-in marketing support. Great for creators, promos, websites, and digital product visuals.\n\n2. Stop settling for random-looking graphics. ${cleanProductName} helps you build premium male character visuals, captions, scripts, and promo ideas from one polished dashboard.\n\n3. If you want content that looks more intentional and sells with more confidence, this tool helps you get there faster.\n\nCTA Button Ideas:\nShop Now, Learn More, Get Access, Try It Now, Download Now`;
+
+      const hashtagPack = `Core Hashtags:\n#ChillGuyGenerator #AIPromptGenerator #CharacterGenerator #AICharacterDesign #AICreatorTools #DigitalProductTools\n\nSocial / Creator Hashtags:\n#ContentCreatorTools #AIMarketingTools #CreatorBusiness #DigitalProductSeller #BrandingContent #FacelessContent #ProductPromo #LaunchContent\n\nVisual Style Hashtags:\n#RealisticCharacters #CartoonCharacters #SemiChibi #StreetwearAesthetic #LuxuryVisuals #MainCharacterEnergy #PremiumContent\n\nPlatform Add-Ons:\n#TikTokMadeMeBuyIt #InstagramForBusiness #PinterestMarketing #YouTubeCreator #FacebookMarketing`;
+
+      return {
+        salesCopy,
+        captionIdeas,
+        marketingAngles,
+        seoPack,
+        ctaPack,
+        emailPack,
+        pinterestPack,
+        tiktokPack,
+        facebookPack,
+        instagramPack,
+        youtubePack,
+        adCopyPack,
+        hashtagPack
+      };
+    }
+
+    function generateCharacter() {
+      if (!Object.keys(selections).length) {
+        showInlineMessage('Pick at least one thing first 😅');
+        return;
+      }
+
+      syncSelectionsWithActivity();
+      const modal = document.getElementById('character-modal');
+      const content = document.getElementById('modal-content');
+      const promptText = buildPromptText(false);
+      const marketing = buildMarketingSuite(promptText);
+
+      const selectionMarkup = Object.entries(selections).map(([key, value]) => `
+        <span class="px-3 py-1.5 rounded-2xl bg-slate-800 border border-slate-700/50 text-sm text-slate-200">
+          <span class="text-slate-400">${escapeHtml(formatKey(key))}:</span>
+          ${escapeHtml(formatDisplayValue(value))}
+        </span>
+      `).join('');
+
+      content.innerHTML = `
+        <div class="grid xl:grid-cols-2 gap-6">
+          <div class="preview-bg rounded-3xl p-6 border border-slate-700/40 flex items-center justify-center min-h-[320px]">
+            <div class="w-full max-w-[320px]">${document.getElementById('character-preview').innerHTML}</div>
+          </div>
+          <div class="space-y-5">
+            <div>
+              <h3 class="text-lg font-bold text-indigo-300 mb-3">📝 Final prompt</h3>
+              <div class="rounded-3xl bg-slate-900/70 border border-slate-700/50 p-4 md:p-5 text-slate-200 leading-7 whitespace-pre-wrap">${escapeHtml(promptText)}</div>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-purple-300 mb-3">🎯 Selected details</h3>
+              <div class="flex flex-wrap gap-2">${selectionMarkup}</div>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button id="copy-description" class="px-5 py-3 rounded-2xl font-semibold bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500">📋 Copy Prompt</button>
+              <button id="copy-selections" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">🧾 Copy Selections</button>
+              <button id="save-prompt" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">💾 Save Prompt</button>
+              <button id="get-variations" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">✨ 3 More Variations</button>
+              <button id="get-video-script" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">🎬 8s Video Script</button>
+              <button id="get-suno-script" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">🎵 Suno Prompt</button>
+              <button id="copy-all-marketing" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">📣 Copy All Marketing</button>
+            </div>
+            <details class="rounded-3xl bg-slate-900/50 border border-slate-700/50 p-4">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-slate-200">
+                <span>✨ 3 More Variations</span>
+                <span class="text-xs text-slate-400">Tap to expand</span>
+              </summary>
+              <div class="mt-4 space-y-3">
+                <div id="variations-prompt-output" class="rounded-2xl bg-slate-900/70 border border-slate-700/50 p-4 text-slate-200 leading-7 whitespace-pre-wrap text-sm">Click the button above to generate the 3-variation prompt.</div>
+                <button id="copy-variations-prompt" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">📋 Copy 3 Variations Prompt</button>
+              </div>
+            </details>
+            <details class="rounded-3xl bg-slate-900/50 border border-slate-700/50 p-4">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-slate-200">
+                <span>🎬 8-Second Video Prompt Script</span>
+                <span class="text-xs text-slate-400">Tap to expand</span>
+              </summary>
+              <div class="mt-4 space-y-3">
+                <div id="video-script-output" class="rounded-2xl bg-slate-900/70 border border-slate-700/50 p-4 text-slate-200 leading-7 whitespace-pre-wrap text-sm">Click the button above to generate the 8-second video prompt script.</div>
+                <button id="copy-video-script" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">📋 Copy Video Script</button>
+              </div>
+            </details>
+            <details class="rounded-3xl bg-slate-900/50 border border-slate-700/50 p-4">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-slate-200">
+                <span>🎵 Suno Prompt Script</span>
+                <span class="text-xs text-slate-400">Tap to expand</span>
+              </summary>
+              <div class="mt-4 space-y-3">
+                <div id="suno-script-output" class="rounded-2xl bg-slate-900/70 border border-slate-700/50 p-4 text-slate-200 leading-7 whitespace-pre-wrap text-sm">Click the button above to generate the Suno prompt script.</div>
+                <button id="copy-suno-script" class="px-5 py-3 rounded-2xl font-semibold bg-slate-800 border border-slate-600 hover:bg-slate-700">📋 Copy Suno Prompt</button>
+              </div>
+            </details>
+            <details class="rounded-3xl bg-slate-900/50 border border-slate-700/50 p-4">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-slate-200">
+                <span>📣 Marketing Executive Suite</span>
+                <span class="text-xs text-slate-400">Tap to expand</span>
+              </summary>
+              <div class="mt-4 space-y-4">
+                <p class="text-sm text-slate-300">Done-for-you promo copy built from this character direction. Swap in your link and post it.</p>
+                <div class="grid md:grid-cols-2 gap-4">
+                  ${[
+                    buildMarketingCardMarkup('Sales Copy', 'marketing-sales-output', marketing.salesCopy),
+                    buildMarketingCardMarkup('Caption Ideas', 'marketing-captions-output', marketing.captionIdeas),
+                    buildMarketingCardMarkup('Marketing Angles', 'marketing-angles-output', marketing.marketingAngles),
+                    buildMarketingCardMarkup('SEO Pack', 'marketing-seo-output', marketing.seoPack),
+                    buildMarketingCardMarkup('CTA Pack', 'marketing-cta-output', marketing.ctaPack),
+                    buildMarketingCardMarkup('Email Promo', 'marketing-email-output', marketing.emailPack),
+                    buildMarketingCardMarkup('Pinterest Pack', 'marketing-pinterest-output', marketing.pinterestPack),
+                    buildMarketingCardMarkup('TikTok Pack', 'marketing-tiktok-output', marketing.tiktokPack),
+                    buildMarketingCardMarkup('Facebook Pack', 'marketing-facebook-output', marketing.facebookPack),
+                    buildMarketingCardMarkup('Instagram Pack', 'marketing-instagram-output', marketing.instagramPack),
+                    buildMarketingCardMarkup('YouTube Pack', 'marketing-youtube-output', marketing.youtubePack),
+                    buildMarketingCardMarkup('Ad Copy Pack', 'marketing-ad-output', marketing.adCopyPack),
+                    buildMarketingCardMarkup('Hashtag Pack', 'marketing-hashtags-output', marketing.hashtagPack)
+                  ].join('')}
+                </div>
+              </div>
+            </details>
+            <details class="rounded-3xl bg-slate-900/50 border border-slate-700/50 p-4">
+              <summary class="cursor-pointer list-none flex items-center justify-between gap-3 text-sm font-semibold text-slate-200">
+                <span>🗂 Prompt History</span>
+                <span class="text-xs text-slate-400">Tap to expand</span>
+              </summary>
+              <div id="prompt-history-list" class="mt-4 space-y-3"></div>
+            </details>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+
+      document.getElementById('copy-description').addEventListener('click', () => copyText(promptText, '✅ Prompt copied'));
+      document.getElementById('copy-selections').addEventListener('click', () => {
+        const plain = Object.entries(selections).map(([key, value]) => `${formatKey(key)}: ${formatDisplayValue(value)}`).join('\n');
+        copyText(plain, '✅ Selections copied');
+      });
+      document.getElementById('save-prompt').addEventListener('click', () => {
+        savePromptToHistory(promptText);
+        refreshPromptHistorySection();
+        showInlineMessage('✅ Prompt saved');
+      });
+      const variationsOutput = document.getElementById('variations-prompt-output');
+      const renderVariationsPrompt = () => {
+        variationsOutput.textContent = buildThreeVariationsPrompt(promptText);
+      };
+      document.getElementById('get-variations').addEventListener('click', () => {
+        renderVariationsPrompt();
+        showInlineMessage('✅ 3 variations prompt ready');
+      });
+      document.getElementById('copy-variations-prompt').addEventListener('click', () => {
+        const textToCopy = variationsOutput.textContent.includes('Click the button above')
+          ? buildThreeVariationsPrompt(promptText)
+          : variationsOutput.textContent;
+        copyText(textToCopy, '✅ 3 variations prompt copied');
+      });
+      const videoScriptOutput = document.getElementById('video-script-output');
+      document.getElementById('get-video-script').addEventListener('click', () => {
+        videoScriptOutput.textContent = buildEightSecondVideoScript(promptText);
+        showInlineMessage('✅ 8-second video script ready');
+      });
+      document.getElementById('copy-video-script').addEventListener('click', () => {
+        const textToCopy = videoScriptOutput.textContent.includes('Click the button above')
+          ? buildEightSecondVideoScript(promptText)
+          : videoScriptOutput.textContent;
+        copyText(textToCopy, '✅ Video script copied');
+      });
+      const sunoScriptOutput = document.getElementById('suno-script-output');
+      document.getElementById('get-suno-script').addEventListener('click', () => {
+        sunoScriptOutput.textContent = buildSunoPromptScript(promptText);
+        showInlineMessage('✅ Suno prompt ready');
+      });
+      document.getElementById('copy-suno-script').addEventListener('click', () => {
+        const textToCopy = sunoScriptOutput.textContent.includes('Click the button above')
+          ? buildSunoPromptScript(promptText)
+          : sunoScriptOutput.textContent;
+        copyText(textToCopy, '✅ Suno prompt copied');
+      });
+      document.getElementById('copy-all-marketing').addEventListener('click', () => {
+        copyText(buildAllMarketingText(marketing), '✅ Full marketing suite copied');
+      });
+      document.querySelectorAll('[data-copy-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.copyTarget);
+          if (target) copyText(target.textContent, '✅ Marketing copy copied');
+        });
+      });
+      refreshPromptHistorySection();
+    }
+
+    function copyText(text, successMessage) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showInlineMessage(successMessage))
+          .catch(() => fallbackCopy(text, successMessage));
+      } else {
+        fallbackCopy(text, successMessage);
+      }
+    }
+
+    function fallbackCopy(text, successMessage) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showInlineMessage(successMessage);
+      } catch {
+        showInlineMessage('❌ Copy failed. Please copy it manually.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showInlineMessage(message) {
+      const existing = document.querySelector('.inline-message');
+      if (existing) existing.remove();
+
+      const msg = document.createElement('div');
+      msg.className = 'inline-message fixed bottom-4 left-1/2 -translate-x-1/2 px-5 py-3 bg-indigo-500 text-white rounded-2xl shadow-xl z-[60]';
+      msg.textContent = message;
+      document.body.appendChild(msg);
+      setTimeout(() => msg.remove(), 2400);
+    }
+
+    function formatKey(key) {
+      return key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()).trim();
+    }
+
+    function closeModal() {
+      document.getElementById('character-modal').classList.add('hidden');
+      document.body.classList.remove('modal-open');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('app-title').textContent = defaultConfig.app_title;
+      renderCategoryTabs();
+      renderOptions();
+      updateSummary();
+      updatePreview();
+
+      document.getElementById('generate-btn').addEventListener('click', generateCharacter);
+      document.getElementById('clear-all-btn').addEventListener('click', clearAllSelections);
+      document.getElementById('random-btn').addEventListener('click', randomizeSelections);
+      document.getElementById('scroll-up-btn').addEventListener('click', () => scrollPage('up'));
+      document.getElementById('scroll-down-btn').addEventListener('click', () => scrollPage('down'));
+      document.getElementById('close-modal').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+    });
+  </script>
+</body>
+</html>
